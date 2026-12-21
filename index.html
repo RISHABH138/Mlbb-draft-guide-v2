@@ -606,20 +606,20 @@ Respond strictly as valid JSON:
 
       // ==================== LIVE GEMINI AI ====================
       async function runLiveGeminiEngine() {
-        const modelsToTry = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
-        const enemyDetails = state.enemies.map(n => HEROES_DB.find(h => h.name === n)).filter(Boolean);
-        const allyDetails = state.allies.map(n => HEROES_DB.find(h => h.name === n)).filter(Boolean);
+        const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+        const compactHero = n => {
+          const h = HEROES_DB.find(x => x.name === n);
+          return h ? `${h.name} (${h.damage_type}, ${h.mobility} mob, ${h.cc} cc, counters: ${h.countered_by.slice(0, 3).join('/')})` : n;
+        };
 
         const promptPayload = [
-          `Role: Jungle`,
-          `My Jungle Pool: ${state.junglePool.join(', ')}`,
-          `Match State Variable: ${state.matchState} -> Goal: ${MACRO_DB.match_state_variables[state.matchState].goal}`,
-          `First Turtle Side: ${state.turtleSide}`,
-          `Enemies: ${JSON.stringify(enemyDetails)}`,
-          `Allies: ${JSON.stringify(allyDetails)}`,
-          `Bans: ${state.bans.join(', ')}`,
-          `Key T2 Semi-Items available: Steel Legplates (630g), Dreadnaught Armor (730g), Silence Robe (1020g), Magic Blade (1050g), Fury Hammer (830g), Ogre Tomahawk (650g), Molten Essence (800g), Ares Belt (700g), Elegant Gem (700g)`,
-          state.screenshotBase64 ? 'A draft screenshot is attached. Identify heroes from it first, then advise.' : ''
+          `Role: Jungle | Pool: ${state.junglePool.join(', ') || 'Any meta'}`,
+          `State: ${state.matchState} | Turtle: ${state.turtleSide}`,
+          `Enemies: ${state.enemies.map(compactHero).join('; ') || 'Read screenshot'}`,
+          `Allies: ${state.allies.map(compactHero).join('; ') || 'Read screenshot'}`,
+          `Bans: ${state.bans.join(', ') || 'None'}`,
+          `Semi-items: Steel Legplates, Dreadnaught Armor, Silence Robe, Magic Blade, Fury Hammer, Ogre Tomahawk, Molten Essence`,
+          state.screenshotBase64 ? 'Read draft screenshot attached and return fast Jungle JSON.' : 'Return concise fast Jungle JSON.'
         ].filter(Boolean).join('\n');
 
         const parts = [{ text: promptPayload }];
@@ -629,38 +629,52 @@ Respond strictly as valid JSON:
 
         let lastErr = 'No model responded';
         for (const model of modelsToTry) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-              contents: [{ role: 'user', parts }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.35 }
-            })
-          });
-          if (res.status === 404) {
-            lastErr = `Model ${model} returned 404`;
-            continue;
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 9000);
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                contents: [{ role: 'user', parts }],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  temperature: 0.25,
+                  maxOutputTokens: 650,
+                  thinkingConfig: { thinkingBudget: 0 }
+                }
+              })
+            });
+            clearTimeout(timer);
+            if (res.status === 404) {
+              lastErr = `Model ${model} returned 404`;
+              continue;
+            }
+            if (!res.ok) {
+              throw new Error(`Status ${res.status} on ${model} — check API key or quota`);
+            }
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) {
+              lastErr = `Empty response from ${model}`;
+              continue;
+            }
+            const parsed = JSON.parse(text);
+            return {
+              engineLabel: state.screenshotBase64 ? `Fast Vision (${model})` : `Fast AI (${model})`,
+              threatSummary: parsed.threatSummary || 'AI Draft Read',
+              threats: [],
+              topPicks: parsed.topPicks || [],
+              setup: parsed.setup || { hero: 'Pick', retribution: 'Ice Retribution', emblem: '', semiItem: '', build: [] },
+              rotations: parsed.rotations || []
+            };
+          } catch (e) {
+            clearTimeout(timer);
+            lastErr = e.name === 'AbortError' ? `${model} timed out (>9s)` : e.message;
           }
-          if (!res.ok) {
-            throw new Error(`Status ${res.status} on ${model} — check API key or quota`);
-          }
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) {
-            lastErr = `Empty response from ${model}`;
-            continue;
-          }
-          const parsed = JSON.parse(text);
-          return {
-            engineLabel: state.screenshotBase64 ? `Live Gemini Vision (${model})` : `Live AI (${model})`,
-            threatSummary: parsed.threatSummary || 'AI Draft Read',
-            threats: [],
-            topPicks: parsed.topPicks || [],
-            setup: parsed.setup || { hero: 'Pick', retribution: 'Ice Retribution', emblem: '', semiItem: '', build: [] },
-            rotations: parsed.rotations || []
-          };
         }
         throw new Error(lastErr);
       }
@@ -911,20 +925,20 @@ Respond strictly as valid JSON:
         document.getElementById('analyzeDraftBtn').addEventListener('click', async () => {
           const err = document.getElementById('analysisErrorBanner');
           err.classList.add('hidden');
+          // Show instant 0ms built-in result immediately so draft timer is never wasted!
+          renderAnalysis(runBuiltInEngine());
           if (!state.apiKey) {
-            renderAnalysis(runBuiltInEngine());
-            showToast('Analyzed with 134-Hero Built-in Engine');
+            showToast('Instant plan ready (0ms Built-in Engine)');
             return;
           }
           const label = document.getElementById('analyzeBtnLabel');
-          label.textContent = 'Running Live Gemini AI...';
+          label.textContent = 'Upgrading with Fast Gemini AI...';
           try {
             renderAnalysis(await runLiveGeminiEngine());
-            showToast('Live Gemini AI complete!');
+            showToast('Fast Gemini AI upgraded your plan!');
           } catch (ex) {
-            err.textContent = `Live AI unavailable (${ex.message}). Showing Built-in 134-Hero Engine instead.`;
+            err.textContent = `Live AI slow/unavailable (${ex.message}). Kept instant Built-in plan.`;
             err.classList.remove('hidden');
-            renderAnalysis(runBuiltInEngine());
           } finally {
             label.textContent = 'Analyze Draft & Match Variables';
           }
