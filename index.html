@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLBB Jungle AI Coach v2 — 134 Heroes &amp; Full Item DB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #080d18;
+      color: #e2e8f0;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(16, 24, 40, 0.94), rgba(10, 15, 28, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .gold-glow {
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.13);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080d18]/92 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20">
+          <i data-lucide="swords" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg">MLBB Jungle AI Coach <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 align-middle">v2</span></h1>
+          <p class="text-[11px] font-medium text-cyan-400">134 Heroes &bull; 99 Items (T1/T2/T3) &bull; Buffs &amp; Counter-Emblems &bull; S43</p>
+        </div>
+      </div>
+      <button id="engineStatusBtn" type="button" class="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-500/60">
+        <span id="engineStatusDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+        <span id="engineStatusLabel">Built-in Engine</span>
+      </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2.5 no-scrollbar" aria-label="Main Tabs">
+      <button data-tab="draft" type="button" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-lg bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/40 transition">
+        <i data-lucide="shield-alert" class="h-4 w-4"></i>
+        <span>Draft &amp; Vision</span>
+      </button>
+      <button data-tab="items" type="button" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200">
+        <i data-lucide="package" class="h-4 w-4"></i>
+        <span>Items &amp; Semi-Items (99)</span>
+      </button>
+      <button data-tab="macro" type="button" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200">
+        <i data-lucide="compass" class="h-4 w-4"></i>
+        <span>Buffs, Emblems &amp; Timer</span>
+      </button>
+      <button data-tab="pool" type="button" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200">
+        <i data-lucide="users" class="h-4 w-4"></i>
+        <span>My Jungle Pool</span>
+        <span id="poolCountBadge" class="ml-0.5 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] text-cyan-300">6</span>
+      </button>
+      <button data-tab="setup" type="button" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200">
+        <i data-lucide="key-round" class="h-4 w-4"></i>
+        <span>Free AI Setup</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200">
+    <div class="flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-slate-100 shadow-xl">
+      <i data-lucide="info" class="h-4 w-4 text-cyan-400"></i>
+      <span id="toastText">Ready</span>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-7xl px-4 py-5 pb-16">
+    <!-- ==================== TAB 1: DRAFT & VISION ==================== -->
+    <section id="tab-draft" class="tab-panel">
+      <div class="grid gap-5 lg:grid-cols-12">
+        <!-- Left Column -->
+        <div class="space-y-4 lg:col-span-6">
+          <!-- Screenshot Upload -->
+          <div class="glass-card rounded-2xl p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="scan-eye" class="h-4 w-4 text-cyan-400"></i>
+                <h2 class="text-sm font-bold text-white">Screenshot Auto-Analyze</h2>
+              </div>
+              <span class="rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-300">Gemini Vision</span>
+            </div>
+            <label for="screenshotInput" class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-900/60 p-3.5 text-center transition hover:border-cyan-500/60 hover:bg-slate-900">
+              <input id="screenshotInput" type="file" accept="image/*" class="hidden" />
+              <div id="uploadPrompt" class="space-y-1">
+                <i data-lucide="image-plus" class="mx-auto h-5 w-5 text-slate-400"></i>
+                <p class="text-xs font-semibold text-slate-200">Tap to upload draft screenshot or press <kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-cyan-300">Ctrl+V</kbd></p>
+                <p class="text-[11px] text-slate-400">With your API key saved, Gemini reads enemy/ally picks &amp; bans automatically</p>
+              </div>
+              <div id="screenshotPreviewWrap" class="hidden w-full space-y-2">
+                <img id="screenshotPreview" alt="Draft screenshot preview" class="mx-auto max-h-36 max-w-full rounded-lg border border-slate-700 object-contain" />
+                <div class="flex items-center justify-center gap-2">
+                  <span id="screenshotFileName" class="truncate text-[11px] text-cyan-300"></span>
+                  <button id="clearScreenshotBtn" type="button" class="rounded-md bg-rose-500/15 px-2 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/25">Remove</button>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Draft Board -->
+          <div class="glass-card rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="layout-grid" class="h-4 w-4 text-amber-400"></i>
+                <h2 class="text-sm font-bold text-white">Draft Board (All 134 Heroes)</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="loadSampleDraftBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300">Sample Draft</button>
+                <button id="clearDraftBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-rose-500/50 hover:text-rose-300">Clear</button>
+              </div>
+            </div>
+
+            <!-- Target Slot Buttons -->
+            <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-900 p-1">
+              <button data-target="enemy" type="button" class="target-btn rounded-lg bg-rose-500/20 py-1.5 text-xs font-bold text-rose-300 ring-1 ring-rose-500/40">+ Enemy (<span id="enemyCount">0</span>/5)</button>
+              <button data-target="ally" type="button" class="target-btn rounded-lg py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200">+ Ally (<span id="allyCount">0</span>/4)</button>
+              <button data-target="ban" type="button" class="target-btn rounded-lg py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200">+ Ban (<span id="banCount">0</span>/10)</button>
+            </div>
+
+            <!-- Slots -->
+            <div class="grid gap-2 sm:grid-cols-2">
+              <div class="rounded-xl border border-rose-500/20 bg-rose-950/20 p-2.5">
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-rose-300">Enemy Team</p>
+                <div id="enemySlots" class="flex min-h-[30px] flex-wrap gap-1.5"></div>
+              </div>
+              <div class="rounded-xl border border-cyan-500/20 bg-cyan-950/20 p-2.5">
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-cyan-300">Ally Team (+ You: Jungle)</p>
+                <div id="allySlots" class="flex min-h-[30px] flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-700/70 bg-slate-900/60 p-2.5">
+              <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Banned Heroes</p>
+              <div id="banSlots" class="flex min-h-[26px] flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Match Variables -->
+            <div class="grid gap-2 sm:grid-cols-2">
+              <div>
+                <label for="matchStateSelect" class="mb-1 block text-[11px] font-semibold text-slate-400">Match State Variable</label>
+                <select id="matchStateSelect" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-100 focus:border-cyan-500 focus:outline-none">
+                  <option value="even_game">Even Game (Standard Tempo)</option>
+                  <option value="ahead_snowball">Ahead / Snowballing</option>
+                  <option value="behind_playing_from_deficit">Behind / Gold Deficit</option>
+                  <option value="vs_enemy_invade">Enemy Invading Buffs</option>
+                </select>
+              </div>
+              <div>
+                <label for="turtleSideSelect" class="mb-1 block text-[11px] font-semibold text-slate-400">First Turtle Side (EXP Lane)</label>
+                <select id="turtleSideSelect" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-100 focus:border-cyan-500 focus:outline-none">
+                  <option value="bottom">Bottom Lane (EXP Bot)</option>
+                  <option value="top">Top Lane (EXP Top)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Search + Role Filters for ALL 134 Heroes -->
+            <div class="space-y-2 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative flex-1 min-w-[160px]">
+                  <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500"></i>
+                  <input id="heroSearchInput" type="text" placeholder="Search all 134 heroes..." class="w-full rounded-lg border border-slate-700 bg-slate-900 py-2 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none" />
+                </div>
+                <div id="roleFilterBar" class="flex flex-wrap gap-1">
+                  <button data-role="All" type="button" class="role-filter-btn rounded-md bg-cyan-500/20 px-2 py-1.5 text-[11px] font-semibold text-cyan-300">All</button>
+                  <button data-role="Jungle" type="button" class="role-filter-btn rounded-md bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-400">Jungle</button>
+                  <button data-role="EXP" type="button" class="role-filter-btn rounded-md bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-400">EXP</button>
+                  <button data-role="Mid" type="button" class="role-filter-btn rounded-md bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-400">Mid</button>
+                  <button data-role="Gold" type="button" class="role-filter-btn rounded-md bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-400">Gold</button>
+                  <button data-role="Roam" type="button" class="role-filter-btn rounded-md bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-400">Roam</button>
+                </div>
+              </div>
+              <div id="heroPickerGrid" class="grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/80 p-2 sm:grid-cols-4"></div>
+            </div>
+
+            <button id="analyzeDraftBtn" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-cyan-500/20 transition hover:from-cyan-400 hover:to-blue-500 active:scale-[0.99]">
+              <i data-lucide="sparkles" class="h-4 w-4"></i>
+              <span id="analyzeBtnLabel">Analyze Draft &amp; Match Variables</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Coach Output -->
+        <div class="space-y-4 lg:col-span-6">
+          <div id="analysisErrorBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/40 p-3 text-xs text-amber-200"></div>
+
+          <div class="glass-card gold-glow rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <p id="resultEngineTag" class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Built-in 134-Hero Engine</p>
+                <h2 class="text-base font-extrabold text-white">Jungle Draft &amp; Counter Plan</h2>
+              </div>
+              <span id="draftThreatBadge" class="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-cyan-300">Ready</span>
+            </div>
+
+            <!-- Enemy Comp Breakdown Tags -->
+            <div id="enemyCompSummary" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Top 3 Picks -->
+            <div>
+              <h3 class="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <i data-lucide="trophy" class="h-3.5 w-3.5 text-amber-400"></i>
+                <span>Top 3 Jungle Counter Picks</span>
+              </h3>
+              <div id="topPicksContainer" class="space-y-2"></div>
+            </div>
+
+            <!-- Counter Setup -->
+            <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 id="setupHeroHeading" class="text-sm font-extrabold text-white">Setup for #1 Pick</h3>
+                <span id="retriBadge" class="rounded-lg bg-cyan-500/15 px-2.5 py-1 text-xs font-bold text-cyan-300">Ice Retribution</span>
+              </div>
+
+              <!-- Early T2 Semi-Item Counter -->
+              <div class="rounded-lg border border-emerald-500/25 bg-emerald-950/25 p-2.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Early Semi-Item (T2) Counter to Sit On</p>
+                <p id="semiItemAdvice" class="mt-0.5 text-xs font-medium text-emerald-100"></p>
+              </div>
+
+              <!-- Counter Emblem -->
+              <div class="rounded-lg bg-slate-950/80 p-2.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Emblem &amp; Counter Talents</p>
+                <p id="emblemText" class="mt-0.5 text-xs font-semibold text-slate-100"></p>
+              </div>
+
+              <!-- 6-Item Build -->
+              <div>
+                <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Core / Counter 6-Item Path</p>
+                <div id="buildItemsGrid" class="grid grid-cols-2 gap-1.5 sm:grid-cols-3"></div>
+              </div>
+            </div>
+
+            <!-- Match-State Variable Rotation Plan -->
+            <div class="space-y-2">
+              <h3 class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <i data-lucide="git-branch" class="h-3.5 w-3.5 text-cyan-400"></i>
+                <span id="rotationHeading">Match-State Rotation Plan</span>
+              </h3>
+              <div id="rotationCards" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ITEMS & SEMI-ITEMS (99) ==================== -->
+    <section id="tab-items" class="tab-panel hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Complete MLBB Item &amp; Semi-Item Shop (99 Playable Items)</h2>
+            <p class="text-xs text-slate-400">Filter by Tier (T1 base, T2 semi-item, T3 full, Potion, Blessing) or Category.</p>
+          </div>
+          <span id="itemResultCount" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-cyan-300">99 items</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500"></i>
+            <input id="itemSearchInput" type="text" placeholder="Search item, effect, or hero counter..." class="w-full rounded-lg border border-slate-700 bg-slate-900 py-2 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500 focus:outline-none" />
+          </div>
+          <select id="itemTierFilter" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-100">
+            <option value="All">All Tiers</option>
+            <option value="T2">T2 Semi-Items &amp; Boots</option>
+            <option value="T3">T3 Full Items</option>
+            <option value="T1">T1 Base Components</option>
+            <option value="Blessing">Jungle/Roam Blessings</option>
+            <option value="Potion">Late-Game Potions</option>
+          </select>
+          <select id="itemCatFilter" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-semibold text-slate-100">
+            <option value="All">All Categories</option>
+            <option value="Attack">Attack</option>
+            <option value="Magic">Magic</option>
+            <option value="Defense">Defense</option>
+            <option value="Movement">Movement</option>
+            <option value="Jungling">Jungling</option>
+            <option value="Roaming">Roaming</option>
+          </select>
+        </div>
+
+        <div id="itemsCatalogGrid" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+
+      <!-- Counter-Buy Cheat Sheet -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="text-sm font-extrabold text-white">Quick Counter-Buy Cheat Sheet</h3>
+        <div id="counterBuyRulesGrid" class="grid gap-2.5 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BUFFS, EMBLEMS & TIMER ==================== -->
+    <section id="tab-macro" class="tab-panel hidden space-y-5">
+      <div class="grid gap-5 lg:grid-cols-12">
+        <!-- Timer -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Objective Countdown</p>
+              <h2 class="text-base font-extrabold text-white">Live Jungle Timer</h2>
+            </div>
+            <span id="timerPhasePill" class="rounded-full bg-cyan-500/15 px-2.5 py-1 text-[11px] font-bold text-cyan-300">Pre-Spawn</span>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-950 p-5 text-center">
+            <div id="matchTimerDisplay" class="font-mono text-5xl font-extrabold text-white">00:00</div>
+            <p id="nextObjectiveCue" class="mt-2 text-xs font-semibold text-amber-300">First Buff spawns at 00:20</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="timerStartBtn" type="button" class="rounded-xl bg-cyan-500 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400">Start</button>
+            <button id="timerPauseBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-700">Pause</button>
+            <button id="timerResetBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-slate-300 hover:border-rose-500/50">Reset</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-jump="20" type="button" class="jump-time-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200">0:20 Buff</button>
+            <button data-jump="35" type="button" class="jump-time-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300">0:35 Litho</button>
+            <button data-jump="100" type="button" class="jump-time-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200">1:40 Lv4 Gank</button>
+            <button data-jump="120" type="button" class="jump-time-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-amber-300">2:00 Turtle</button>
+            <button data-jump="460" type="button" class="jump-time-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-purple-300">7:40 Lord Prep</button>
+          </div>
+        </div>
+
+        <!-- Buffs & Creeps Knowledge -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-7 space-y-3">
+          <h2 class="text-base font-extrabold text-white">Buffs, Creeps &amp; Exact Spawn Timers</h2>
+          <div id="buffsListContainer" class="grid gap-2.5 sm:grid-cols-2"></div>
+        </div>
+      </div>
+
+      <!-- Counter-Emblems & Talents -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <h2 class="text-base font-extrabold text-white">Counter-Emblem Rules &amp; Full Talent Reference</h2>
+        <div id="counterEmblemGrid" class="grid gap-2.5 md:grid-cols-2"></div>
+        <div class="grid gap-3 md:grid-cols-3 pt-2">
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Tier 1 Talents</h3>
+            <div id="talentsT1List" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Tier 2 Talents</h3>
+            <div id="talentsT2List" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-400">Core Talents</h3>
+            <div id="talentsCoreList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MY JUNGLE POOL ==================== -->
+    <section id="tab-pool" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">My Personal Jungle Hero Pool</h2>
+            <p class="text-xs text-slate-400">Select the Jungle-eligible heroes you actually play well. Recommendations prioritize your comfort picks.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="selectMetaPoolBtn" type="button" class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300">Top S43 Meta</button>
+            <button id="clearPoolBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300">Clear All</button>
+          </div>
+        </div>
+        <div id="junglePoolGrid" class="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FREE AI SETUP ==================== -->
+    <section id="tab-setup" class="tab-panel hidden space-y-5">
+      <div class="grid gap-5 lg:grid-cols-12">
+        <div class="glass-card rounded-2xl p-5 lg:col-span-6 space-y-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="key-round" class="h-5 w-5 text-cyan-400"></i>
+            <h2 class="text-base font-extrabold text-white">Connect Your Free Gemini API Key</h2>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-300">
+            Stored strictly in this browser's local storage. With your free key from <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-cyan-400 underline">Google AI Studio</a>, Gemini 2.5 Flash receives relevant entries from your <strong>134-hero database, 99 items/semi-items, counter-emblems, buffs, and active match state</strong> on every draft!
+          </p>
+          <div class="flex gap-2">
+            <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-slate-100 focus:border-cyan-500 focus:outline-none" />
+            <button id="toggleKeyVisBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300">Show</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="saveApiKeyBtn" type="button" class="rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-cyan-400">Save Key &amp; Enable Live AI</button>
+            <button id="removeApiKeyBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-300">Use Built-in Engine Only</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 lg:col-span-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-white">v2 System Prompt</h2>
+            <button id="copyPromptBtn" type="button" class="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-bold text-cyan-300">Copy Prompt</button>
+          </div>
+          <pre id="systemPromptPreview" class="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-slate-300"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== EMBEDDED VERIFIED DATABASES ====================
+      const HEROES_DB = [{"id": 1, "name": "Aamon", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Magic", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Burst", "Stealth", "Single-Target"], "countered_by": ["Radiant Armor", "Athena's Shield", "Saber", "Kaja"]}, {"id": 2, "name": "Akai", "roles": ["Tank"], "lanes": ["Roam", "Jungle"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Early", "draft_tags": ["Initiator", "Knockback", "Anti-Dive"], "countered_by": ["Diggie", "Valir", "Karrie", "Lunox"]}, {"id": 3, "name": "Aldous", "roles": ["Fighter"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "Low", "cc": "Low", "power_spike": "Late", "draft_tags": ["Scaling", "Stacking", "Single-Target"], "countered_by": ["Antique Cuirass", "Wind of Nature", "Winter Crown", "Kaja"]}, {"id": 4, "name": "Alice", "roles": ["Tank", "Mage"], "lanes": ["EXP", "Jungle"], "damage_type": "Magic", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Sustain", "Dive", "AoE"], "countered_by": ["Sea Halberd", "Glowing Wand", "Dominance Ice", "Karrie", "Baxia"]}, {"id": 5, "name": "Alpha", "roles": ["Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "True", "mobility": "Medium", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Sustain", "True-DMG", "Tank-Shred"], "countered_by": ["Sea Halberd", "Dominance Ice", "Valir", "Karrie"]}, {"id": 6, "name": "Alucard", "roles": ["Fighter", "Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Sustain", "Chase", "Snowball"], "countered_by": ["Dominance Ice", "Sea Halberd", "Khufra", "Saber", "Minsitthar"]}, {"id": 7, "name": "Angela", "roles": ["Support"], "lanes": ["Roam", "Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Healer", "Global-Shield", "Buff-Ally"], "countered_by": ["Glowing Wand", "Sea Halberd", "Saber", "Fanny", "Lukas"]}, {"id": 8, "name": "Argus", "roles": ["Fighter"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Late", "draft_tags": ["Split-Push", "Death-Immune", "DPS"], "countered_by": ["Dominance Ice", "Valir", "Kaja", "Akai", "Winter Crown"]}, {"id": 9, "name": "Arlott", "roles": ["Fighter", "Assassin"], "lanes": ["EXP", "Roam"], "damage_type": "Physical", "mobility": "High", "cc": "High", "power_spike": "Early", "draft_tags": ["Dash", "CC-Chain", "Sustain"], "countered_by": ["Phoveus", "Khufra", "Minsitthar", "Antique Cuirass"]}, {"id": 10, "name": "Atlas", "roles": ["Tank"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Setter", "AoE-CC", "Engage"], "countered_by": ["Diggie", "Valir", "Purify", "Wanwan"]}, {"id": 11, "name": "Aulus", "roles": ["Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Late", "draft_tags": ["CC-Immune-Ult", "DPS", "Scaling"], "countered_by": ["Valir", "Karrie", "Lunox", "Dominance Ice"]}, {"id": 12, "name": "Aurora", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Burst", "Freeze-CC", "Anti-Death"], "countered_by": ["Athena's Shield", "Tough Boots", "Ling", "Hayabusa", "Lancelot"]}, {"id": 13, "name": "Badang", "roles": ["Fighter"], "lanes": ["EXP", "Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Stun-Lock", "Burst", "Wall-CC"], "countered_by": ["Purify", "Diggie", "Antique Cuirass", "Valir"]}, {"id": 14, "name": "Balmond", "roles": ["Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "True", "mobility": "Low", "cc": "Low", "power_spike": "Early", "draft_tags": ["Objective-Secure", "Sustain", "Spin"], "countered_by": ["Valir", "Karrie", "X.Borg", "Dyrroth"]}, {"id": 15, "name": "Bane", "roles": ["Fighter", "Mage"], "lanes": ["Jungle", "EXP"], "damage_type": "Hybrid", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Push", "Poke", "Burst"], "countered_by": ["Radiant Armor", "Antique Cuirass", "Saber", "Nolan"]}, {"id": 16, "name": "Barats", "roles": ["Tank", "Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "Physical", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Frontline", "Suppression", "Tanky"], "countered_by": ["Karrie", "X.Borg", "Valir", "Lunox", "Sun"]}, {"id": 17, "name": "Baxia", "roles": ["Tank"], "lanes": ["Jungle", "Roam"], "damage_type": "Magic", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Built-in-Anti-Heal", "Roam-Speed", "Tanky"], "countered_by": ["Karrie", "X.Borg", "Lunox", "Valir"]}, {"id": 18, "name": "Beatrix", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Burst", "Multi-Weapon", "Wave-Clear"], "countered_by": ["Blade Armor", "Antique Cuirass", "Hayabusa", "Nolan", "Saber"]}, {"id": 19, "name": "Belerick", "roles": ["Tank"], "lanes": ["Roam", "EXP"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Reflect-DMG", "Anti-DPS", "Taunt"], "countered_by": ["Lunox", "X.Borg", "Karrie", "Dyrroth"]}, {"id": 20, "name": "Benedetta", "roles": ["Assassin", "Fighter"], "lanes": ["EXP", "Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Dash", "Immune", "Split-Push"], "countered_by": ["Phoveus", "Khufra", "Minsitthar", "Antique Cuirass"]}, {"id": 21, "name": "Brody", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Early", "draft_tags": ["Burst", "Poke", "Finisher"], "countered_by": ["Antique Cuirass", "Hayabusa", "Nolan", "Lancelot", "Ling"]}, {"id": 22, "name": "Bruno", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Crit", "DPS", "Early-Pressure"], "countered_by": ["Blade Armor", "Dominance Ice", "Belerick", "Saber"]}, {"id": 23, "name": "Carmilla", "roles": ["Support", "Tank"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Link-CC", "Tanky", "Sustain"], "countered_by": ["Diggie", "Valir", "Karrie", "Dominance Ice"]}, {"id": 24, "name": "Cecilion", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "Medium", "power_spike": "Late", "draft_tags": ["Scaling", "Long-Range", "AoE-Burst"], "countered_by": ["Ling", "Hayabusa", "Fanny", "Lancelot", "Athena's Shield"]}, {"id": 25, "name": "Chang'e", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Medium", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Poke", "Buff-Steal", "Wave-Clear"], "countered_by": ["Radiant Armor", "Lolita", "Lancelot", "Ling"]}, {"id": 26, "name": "Chip", "roles": ["Support", "Tank"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "High", "cc": "High", "power_spike": "Mid", "draft_tags": ["Portal-Gank", "Macro", "Engage"], "countered_by": ["Tigreal", "Atlas", "Pharsa", "Vexana"]}, {"id": 27, "name": "Chou", "roles": ["Fighter"], "lanes": ["EXP", "Roam"], "damage_type": "Physical", "mobility": "High", "cc": "High", "power_spike": "Mid", "draft_tags": ["Pickoff", "CC-Immune", "Knockback"], "countered_by": ["Phoveus", "Minsitthar", "Khufra", "Diggie"]}, {"id": 28, "name": "Cici", "roles": ["Fighter"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["HP-Percent-DMG", "Kite", "Sustain"], "countered_by": ["Sea Halberd", "Dominance Ice", "Saber", "Nolan"]}, {"id": 29, "name": "Claude", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["DPS", "Mobile", "Backline-Dive"], "countered_by": ["Belerick", "Blade Armor", "Saber", "Kaja", "Khufra"]}, {"id": 30, "name": "Clint", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Early", "draft_tags": ["Poke", "Burst", "Lane-Bully"], "countered_by": ["Antique Cuirass", "Lolita", "Hayabusa", "Nolan"]}, {"id": 31, "name": "Cyclops", "roles": ["Mage"], "lanes": ["Mid", "Jungle"], "damage_type": "Magic", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["DPS-Mage", "CDR", "Single-Target"], "countered_by": ["Radiant Armor", "Athena's Shield", "Lolita", "Ling"]}, {"id": 32, "name": "Diggie", "roles": ["Support"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Anti-CC", "Purify-Ult", "Vision"], "countered_by": ["Saber", "Nolan", "Fanny", "Hayabusa"]}, {"id": 33, "name": "Dori", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Knockback", "Stun-Ring", "Slow"], "countered_by": ["Athena's Shield", "Tough Boots", "Ling", "Nolan", "Saber"]}, {"id": 34, "name": "Dyrroth", "roles": ["Fighter"], "lanes": ["EXP", "Jungle"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Early", "draft_tags": ["Armor-Shred", "Burst", "Anti-Tank"], "countered_by": ["Antique Cuirass", "Khufra", "Phoveus", "Saber"]}, {"id": 35, "name": "Edith", "roles": ["Tank", "Marksman"], "lanes": ["EXP", "Roam"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["CC-Tank", "Ult-DPS", "Hybrid"], "countered_by": ["Radiant Armor", "Karrie", "Valir", "Dyrroth"]}, {"id": 36, "name": "Esmeralda", "roles": ["Tank", "Mage"], "lanes": ["EXP"], "damage_type": "Hybrid", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Shield-Steal", "Sustain", "Kite"], "countered_by": ["Baxia", "Dominance Ice", "Sea Halberd", "Dyrroth", "Karrie"]}, {"id": 37, "name": "Estes", "roles": ["Support"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "Low", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Heavy-Healer", "Group-Fight", "Sustain"], "countered_by": ["Glowing Wand", "Sea Halberd", "Dominance Ice", "Baxia", "Luo Yi"]}, {"id": 38, "name": "Eudora", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Instant-Burst", "Lock-On-CC", "Bush-Camp"], "countered_by": ["Athena's Shield", "Rose Gold Meteor", "Lukas", "Fredrinn"]}, {"id": 39, "name": "Fanny", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["Ultra-Mobile", "Snowball", "Burst"], "countered_by": ["Khufra", "Saber", "Kaja", "Franco", "Antique Cuirass"]}, {"id": 40, "name": "Faramis", "roles": ["Support", "Mage"], "lanes": ["Mid", "Roam"], "damage_type": "Magic", "mobility": "Medium", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Revive-Ult", "Teamfight", "Pull"], "countered_by": ["Valentina", "Baxia", "Dominance Ice", "Luo Yi"]}, {"id": 41, "name": "Floryn", "roles": ["Support"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Global-Heal", "Anti-AntiHeal", "Buff-Ally"], "countered_by": ["Saber", "Nolan", "Hayabusa", "Alice"]}, {"id": 42, "name": "Franco", "roles": ["Tank"], "lanes": ["Roam"], "damage_type": "Physical", "mobility": "Low", "cc": "High", "power_spike": "Early", "draft_tags": ["Hook", "Suppression", "Anti-Dive"], "countered_by": ["Diggie", "Purify", "Fredrinn", "Akai"]}, {"id": 43, "name": "Fredrinn", "roles": ["Tank", "Fighter"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Tank-Jungler", "Taunt", "Objective"], "countered_by": ["Karrie", "Valir", "Sun", "X.Borg", "Dyrroth"]}, {"id": 44, "name": "Freya", "roles": ["Fighter"], "lanes": ["EXP", "Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Shield", "DPS", "Snowball"], "countered_by": ["Esmeralda", "Phoveus", "Dominance Ice", "Minsitthar"]}, {"id": 45, "name": "Gatotkaca", "roles": ["Tank", "Fighter"], "lanes": ["Roam", "EXP"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Anti-Physical", "Taunt", "Engage"], "countered_by": ["Karrie", "Lunox", "X.Borg", "Valir"]}, {"id": 46, "name": "Gloo", "roles": ["Tank"], "lanes": ["EXP", "Roam"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Attach", "Sustain", "Disrupt"], "countered_by": ["Faramis", "Vexana", "Karrie", "Glowing Wand"]}, {"id": 47, "name": "Gord", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "True", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Wave-Clear", "Poke", "True-DMG"], "countered_by": ["Ling", "Hayabusa", "Nolan", "Fanny", "Saber"]}, {"id": 48, "name": "Granger", "roles": ["Marksman"], "lanes": ["Gold", "Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["Poke", "Burst", "Mobile"], "countered_by": ["Hayabusa", "Hirara", "Saber", "Nolan", "Antique Cuirass"]}, {"id": 49, "name": "Grock", "roles": ["Tank", "Fighter"], "lanes": ["Roam", "EXP"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Early", "draft_tags": ["Wall-Block", "CC-Immune", "Anti-Phys"], "countered_by": ["Karrie", "Lunox", "Valir", "X.Borg"]}, {"id": 50, "name": "Guinevere", "roles": ["Fighter"], "lanes": ["EXP", "Jungle"], "damage_type": "Magic", "mobility": "High", "cc": "High", "power_spike": "Early", "draft_tags": ["Knockup", "Burst", "Dive"], "countered_by": ["Purify", "Diggie", "Athena's Shield", "Valir"]}, {"id": 51, "name": "Gusion", "roles": ["Assassin"], "lanes": ["Jungle", "Mid"], "damage_type": "Magic", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["Magic-Burst", "Combo", "Snowball"], "countered_by": ["Athena's Shield", "Radiant Armor", "Saber", "Khufra"]}, {"id": 52, "name": "Hanabi", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Low", "cc": "Medium", "power_spike": "Late", "draft_tags": ["CC-Immune-Shield", "Bounce-DPS", "Teamfight"], "countered_by": ["Esmeralda", "Ling", "Hayabusa", "Julian", "Nolan"]}, {"id": 53, "name": "Hanzo", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Shadow-Safe", "Buff-Steal", "Backline"], "countered_by": ["Ling", "Fanny", "Hayabusa", "Natalia", "Helcurt"]}, {"id": 54, "name": "Harith", "roles": ["Mage"], "lanes": ["Gold", "Mid"], "damage_type": "Magic", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Dash", "Shield", "Magic-DPS"], "countered_by": ["Phoveus", "Esmeralda", "Minsitthar", "Radiant Armor"]}, {"id": 55, "name": "Harley", "roles": ["Assassin", "Mage"], "lanes": ["Jungle", "Mid"], "damage_type": "Magic", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["Magic-Burst", "Pickoff", "Escape"], "countered_by": ["Radiant Armor", "Athena's Shield", "Winter Crown", "Saber"]}, {"id": 56, "name": "Hayabusa", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Shadow-Dive", "Single-Target", "Split-Push"], "countered_by": ["Saber", "Minsitthar", "Khufra", "Winter Crown", "Wind of Nature"]}, {"id": 57, "name": "Helcurt", "roles": ["Assassin"], "lanes": ["Jungle", "Roam"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Blind-Ult", "Silence", "Burst"], "countered_by": ["Fredrinn", "Lukas", "Hylos", "Antique Cuirass"]}, {"id": 58, "name": "Hilda", "roles": ["Fighter", "Tank"], "lanes": ["Roam", "EXP"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Invade", "Bush-Regen", "Bully"], "countered_by": ["Karrie", "X.Borg", "Valir", "Dyrroth"]}, {"id": 59, "name": "Hirara", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["CC-Immune-Window", "Dual-Weapon", "Snowball"], "countered_by": ["Saber", "Minsitthar", "Khufra", "Phoveus", "Antique Cuirass"]}, {"id": 60, "name": "Hylos", "roles": ["Tank"], "lanes": ["Roam", "Jungle"], "damage_type": "Magic", "mobility": "Medium", "cc": "Medium", "power_spike": "Early", "draft_tags": ["High-HP", "Speed-Path", "Frontline"], "countered_by": ["Karrie", "Demon Hunter Sword", "Valir", "X.Borg"]}, {"id": 61, "name": "Irithel", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Late", "draft_tags": ["Move-Shoot", "Crit-AoE", "Scaling"], "countered_by": ["Blade Armor", "Dominance Ice", "Saber", "Belerick"]}, {"id": 62, "name": "Ixia", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Wide-Ult", "Sustain", "Teamfight"], "countered_by": ["Ling", "Hayabusa", "Nolan", "Fanny", "Blade Armor"]}, {"id": 63, "name": "Jawhead", "roles": ["Fighter"], "lanes": ["Roam", "EXP", "Jungle"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Early", "draft_tags": ["Throw-CC", "Invade", "Pickoff"], "countered_by": ["Diggie", "Purify", "Valir", "Antique Cuirass"]}, {"id": 64, "name": "Johnson", "roles": ["Tank", "Support"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "High", "cc": "High", "power_spike": "Mid", "draft_tags": ["Global-Engage", "Crash-CC", "Roam"], "countered_by": ["Diggie", "Grock", "Zhask", "Karrie"]}, {"id": 65, "name": "Joy", "roles": ["Assassin"], "lanes": ["Jungle", "EXP"], "damage_type": "Magic", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Dash-Chain", "Magic-Burst", "Dive"], "countered_by": ["Phoveus", "Minsitthar", "Khufra", "Radiant Armor"]}, {"id": 66, "name": "Julian", "roles": ["Assassin", "Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "Magic", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Lv3-Spike", "Magic-DPS", "Flexible"], "countered_by": ["Valir", "Diggie", "Athena's Shield", "Belerick"]}, {"id": 67, "name": "Kadita", "roles": ["Mage", "Assassin"], "lanes": ["Mid", "Roam"], "damage_type": "Magic", "mobility": "High", "cc": "High", "power_spike": "Mid", "draft_tags": ["Bush-Burst", "CC-Immune", "Knockup"], "countered_by": ["Athena's Shield", "Purify", "Radiant Armor", "Lukas"]}, {"id": 68, "name": "Kagura", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Purify-Skill", "Burst", "Poke"], "countered_by": ["Athena's Shield", "Radiant Armor", "Hayabusa", "Lancelot"]}, {"id": 69, "name": "Kaja", "roles": ["Support", "Fighter"], "lanes": ["Roam", "EXP"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Suppression", "Anti-Assassin", "Pickoff"], "countered_by": ["Diggie", "Valir", "Fredrinn", "Akai"]}, {"id": 70, "name": "Kalea", "roles": ["Support", "Fighter"], "lanes": ["Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Early", "draft_tags": ["Displacement", "Sustain", "Control"], "countered_by": ["Diggie", "Purify", "Valir", "Sea Halberd"]}, {"id": 71, "name": "Karina", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "True", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Basic-Immune", "True-DMG", "Reset"], "countered_by": ["Khufra", "Saber", "Athena's Shield", "Valir"]}, {"id": 72, "name": "Karrie", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "True", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Tank-Shred", "True-DMG", "DPS"], "countered_by": ["Saber", "Nolan", "Hayabusa", "Dominance Ice", "Blade Armor"]}, {"id": 73, "name": "Khaleed", "roles": ["Fighter"], "lanes": ["EXP", "Roam"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Fast-Rotate", "Heal", "Lane-Bully"], "countered_by": ["Sea Halberd", "Dominance Ice", "Valir", "Phoveus"]}, {"id": 74, "name": "Khufra", "roles": ["Tank"], "lanes": ["Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Early", "draft_tags": ["Anti-Dash", "Setter", "Engage"], "countered_by": ["Diggie", "Valir", "Karrie", "Lunox"]}, {"id": 75, "name": "Kimmy", "roles": ["Marksman", "Mage"], "lanes": ["Mid", "Gold"], "damage_type": "Magic", "mobility": "Medium", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Magic-DPS", "Kite", "Poke"], "countered_by": ["Radiant Armor", "Lolita", "Saber", "Hayabusa"]}, {"id": 76, "name": "Lancelot", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Iframe", "Dash", "Objective-Secure"], "countered_by": ["Phoveus", "Khufra", "Saber", "Minsitthar"]}, {"id": 77, "name": "Lapu-Lapu", "roles": ["Fighter"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "High", "cc": "High", "power_spike": "Mid", "draft_tags": ["CC-Immune-Ult", "Backline-Dive", "Sustain"], "countered_by": ["Dominance Ice", "Karrie", "X.Borg", "Valir"]}, {"id": 78, "name": "Layla", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Low", "cc": "Low", "power_spike": "Late", "draft_tags": ["Extreme-Range", "Hyper-Carry", "DPS"], "countered_by": ["Hayabusa", "Ling", "Fanny", "Nolan", "Saber"]}, {"id": 79, "name": "Leomord", "roles": ["Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Crit-Mount", "Dive", "AoE-Burst"], "countered_by": ["Valir", "Antique Cuirass", "Khufra", "Phoveus"]}, {"id": 80, "name": "Lesley", "roles": ["Marksman", "Assassin"], "lanes": ["Gold"], "damage_type": "True", "mobility": "Medium", "cc": "Low", "power_spike": "Late", "draft_tags": ["True-DMG-Crit", "Camo", "Anti-Tank"], "countered_by": ["Twilight Armor", "Hayabusa", "Ling", "Nolan"]}, {"id": 81, "name": "Ling", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Wall-Mobility", "Split-Push", "Burst"], "countered_by": ["Saber", "Khufra", "Minsitthar", "Franco"]}, {"id": 82, "name": "Lolita", "roles": ["Support", "Tank"], "lanes": ["Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Projectile-Shield", "Setter", "Anti-MM"], "countered_by": ["Diggie", "Valir", "Baxia", "Karrie"]}, {"id": 83, "name": "Lukas", "roles": ["Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Transform", "Sustain", "Frontline"], "countered_by": ["Karrie", "Valir", "Belerick", "Phoveus", "Sea Halberd"]}, {"id": 84, "name": "Lunox", "roles": ["Mage"], "lanes": ["Mid", "Gold"], "damage_type": "Magic", "mobility": "Medium", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Tank-Shred", "Immune-Ult", "Penetration"], "countered_by": ["Athena's Shield", "Saber", "Franco", "Kaja"]}, {"id": 85, "name": "Luo Yi", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["AoE-Pull", "Teleport-Ult", "Anti-Clump"], "countered_by": ["Athena's Shield", "Ling", "Hayabusa", "Nolan"]}, {"id": 86, "name": "Lylia", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Medium", "cc": "Low", "power_spike": "Early", "draft_tags": ["Rewind-Ult", "DPS-Mage", "Kite"], "countered_by": ["Radiant Armor", "Saber", "Kaja", "Franco"]}, {"id": 87, "name": "Marcel", "roles": ["Support", "Tank"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Stasis-Zone", "Shield", "Tempo-Roam"], "countered_by": ["Diggie", "Karrie", "Valir", "Luo Yi"]}, {"id": 88, "name": "Martis", "roles": ["Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "True", "mobility": "Medium", "cc": "High", "power_spike": "Early", "draft_tags": ["CC-Immune", "Invade", "Execute-Reset"], "countered_by": ["Valir", "Phoveus", "Karrie", "Antique Cuirass"]}, {"id": 89, "name": "Masha", "roles": ["Fighter", "Tank"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Feral-Burst", "Multi-HP-Bar", "Objective"], "countered_by": ["Dominance Ice", "Blade Armor", "Antique Cuirass", "Valir"]}, {"id": 90, "name": "Mathilda", "roles": ["Support", "Assassin"], "lanes": ["Roam", "Mid"], "damage_type": "Magic", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Ally-Dash", "Tempo", "Shield"], "countered_by": ["Phoveus", "Khufra", "Minsitthar", "Esmeralda"]}, {"id": 91, "name": "Melissa", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Anti-Melee-Ult", "DPS", "Poke"], "countered_by": ["Pharsa", "Novaria", "Ixia", "Blade Armor"]}, {"id": 92, "name": "Minotaur", "roles": ["Tank", "Support"], "lanes": ["Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Healer", "Knockup-Ult", "Frontline"], "countered_by": ["Diggie", "Glowing Wand", "Sea Halberd", "Karrie"]}, {"id": 93, "name": "Minsitthar", "roles": ["Fighter"], "lanes": ["EXP", "Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["No-Dash-Zone", "Hook", "Anti-Assassin"], "countered_by": ["Valir", "Karrie", "X.Borg", "Brody"]}, {"id": 94, "name": "Miya", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "Medium", "cc": "Low", "power_spike": "Late", "draft_tags": ["Purify-Stealth", "AoE-Crit", "DPS"], "countered_by": ["Belerick", "Blade Armor", "Dominance Ice", "Saber"]}, {"id": 95, "name": "Moskov", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Global-Ult", "Attack-Speed", "Wall-Stun"], "countered_by": ["Belerick", "Blade Armor", "Saber", "Khufra"]}, {"id": 96, "name": "Nana", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Molina-CC", "Passive-Escape", "Burst"], "countered_by": ["Athena's Shield", "Ling", "Hayabusa", "Nolan"]}, {"id": 97, "name": "Natalia", "roles": ["Assassin"], "lanes": ["Jungle", "Roam"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["Stealth", "Silence", "Anti-MM"], "countered_by": ["Yi Sun-shin", "Rafaela", "Aldous", "Saber"]}, {"id": 98, "name": "Natan", "roles": ["Marksman"], "lanes": ["Gold", "Jungle"], "damage_type": "Magic", "mobility": "Medium", "cc": "Low", "power_spike": "Late", "draft_tags": ["Magic-Crit", "Clone-DPS", "Fast-Push"], "countered_by": ["Radiant Armor", "Saber", "Hayabusa", "Nolan"]}, {"id": 99, "name": "Nolan", "roles": ["Assassin"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["Fast-Clear", "Purify-Ult", "Burst"], "countered_by": ["Saber", "Khufra", "Phoveus", "Minsitthar"]}, {"id": 100, "name": "Novaria", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Medium", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Long-Snipe", "Vision-Ult", "Wall-Walk"], "countered_by": ["Ling", "Hayabusa", "Yi Sun-shin", "Athena's Shield"]}, {"id": 101, "name": "Obsidia", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Bone-Shard-DPS", "Mobile", "Scaling"], "countered_by": ["Saber", "Belerick", "Blade Armor", "Dominance Ice"]}, {"id": 102, "name": "Odette", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Huge-AoE-Ult", "Combo", "Shield"], "countered_by": ["Khufra", "Valir", "Franco", "Athena's Shield"]}, {"id": 103, "name": "Paquito", "roles": ["Fighter", "Assassin"], "lanes": ["EXP", "Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "High", "power_spike": "Early", "draft_tags": ["Combo-Burst", "Shield", "Dash"], "countered_by": ["Phoveus", "Khufra", "Minsitthar", "Antique Cuirass"]}, {"id": 104, "name": "Pharsa", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["High-Ground-Ult", "Burst", "Fast-Rotate"], "countered_by": ["Ling", "Hayabusa", "Lancelot", "Nolan"]}, {"id": 105, "name": "Phoveus", "roles": ["Fighter"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "Medium", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Anti-Dash", "Sustain", "Frontline"], "countered_by": ["Karrie", "Valir", "X.Borg", "Dyrroth"]}, {"id": 106, "name": "Popol and Kupa", "roles": ["Marksman"], "lanes": ["Jungle", "Gold"], "damage_type": "Physical", "mobility": "Low", "cc": "High", "power_spike": "Early", "draft_tags": ["Vision-Traps", "Fast-Push", "Objective"], "countered_by": ["Ling", "Fanny", "Saber", "Hayabusa"]}, {"id": 107, "name": "Rafaela", "roles": ["Support"], "lanes": ["Roam"], "damage_type": "Magic", "mobility": "Medium", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Speed-Heal", "Vision-Check", "Anti-Slow"], "countered_by": ["Saber", "Nolan", "Glowing Wand", "Alice"]}, {"id": 108, "name": "Roger", "roles": ["Fighter", "Marksman"], "lanes": ["Jungle", "Gold"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Early", "draft_tags": ["Transform", "Finisher", "Objective"], "countered_by": ["Antique Cuirass", "Khufra", "Saber", "Phoveus"]}, {"id": 109, "name": "Ruby", "roles": ["Fighter"], "lanes": ["EXP", "Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Spell-Vamp", "CC-Chain", "Anti-Dive"], "countered_by": ["Sea Halberd", "Dominance Ice", "Phoveus", "Baxia"]}, {"id": 110, "name": "Saber", "roles": ["Assassin"], "lanes": ["Jungle", "Roam"], "damage_type": "Physical", "mobility": "Medium", "cc": "High", "power_spike": "Early", "draft_tags": ["Point-Click-Lock", "Anti-Assassin", "Burst"], "countered_by": ["Fredrinn", "Lukas", "Antique Cuirass", "Purify"]}, {"id": 111, "name": "Selena", "roles": ["Assassin", "Mage"], "lanes": ["Mid", "Roam"], "damage_type": "Magic", "mobility": "High", "cc": "High", "power_spike": "Early", "draft_tags": ["Trap-Vision", "Long-Stun", "Pickoff"], "countered_by": ["Diggie", "Purify", "Tough Boots", "Yi Sun-shin"]}, {"id": 112, "name": "Silvanna", "roles": ["Fighter"], "lanes": ["EXP", "Roam"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["Trap-Ult", "Magic-Lifesteal", "Pickoff"], "countered_by": ["Purify", "Diggie", "Radiant Armor", "Valir"]}, {"id": 113, "name": "Sora", "roles": ["Fighter", "Assassin"], "lanes": ["EXP", "Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "High", "power_spike": "Mid", "draft_tags": ["Dual-Form-Ult", "Cloudstep", "Dive"], "countered_by": ["Phoveus", "Khufra", "Minsitthar", "Antique Cuirass"]}, {"id": 114, "name": "Sun", "roles": ["Fighter"], "lanes": ["Jungle", "EXP"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Late", "draft_tags": ["Clone-DPS", "Objective-Melt", "Split-Push"], "countered_by": ["Ruby", "Yu Zhong", "Alpha", "Dominance Ice"]}, {"id": 115, "name": "Suyou", "roles": ["Assassin", "Fighter"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Medium", "power_spike": "Early", "draft_tags": ["Tap-Hold-Combo", "Objective-Secure", "Burst"], "countered_by": ["Phoveus", "Saber", "Khufra", "Fredrinn"]}, {"id": 116, "name": "Terizla", "roles": ["Fighter", "Tank"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Frontline", "Zone-Ult", "Anti-Burst"], "countered_by": ["Karrie", "X.Borg", "Valir", "Dyrroth"]}, {"id": 117, "name": "Thamuz", "roles": ["Fighter"], "lanes": ["EXP", "Jungle"], "damage_type": "True", "mobility": "Medium", "cc": "Low", "power_spike": "Early", "draft_tags": ["High-Sustain", "True-DMG", "Objective"], "countered_by": ["Sea Halberd", "Dominance Ice", "Baxia", "Valir"]}, {"id": 118, "name": "Tigreal", "roles": ["Tank"], "lanes": ["Roam"], "damage_type": "Physical", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Setter", "Flicker-Ult", "AoE-CC"], "countered_by": ["Diggie", "Valir", "Purify", "Sun", "Aulus"]}, {"id": 119, "name": "Uranus", "roles": ["Tank"], "lanes": ["EXP"], "damage_type": "Magic", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["HP-Regen", "Lane-Cut", "Tanky"], "countered_by": ["Baxia", "Dominance Ice", "Glowing Wand", "Dyrroth", "Karrie"]}, {"id": 120, "name": "Vale", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Medium", "cc": "High", "power_spike": "Mid", "draft_tags": ["AoE-Burst", "Knockup", "Move-Speed"], "countered_by": ["Athena's Shield", "Ling", "Hayabusa", "Nolan"]}, {"id": 121, "name": "Valentina", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "High", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Copy-Ult", "Dash", "Counter-Draft"], "countered_by": ["Athena's Shield", "Phoveus", "Radiant Armor"]}, {"id": 122, "name": "Valir", "roles": ["Mage"], "lanes": ["Mid", "Roam"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Early", "draft_tags": ["Anti-Dive", "Purify-Ult", "Knockback"], "countered_by": ["Ling", "Hayabusa", "Fanny", "Pharsa", "Novaria"]}, {"id": 123, "name": "Vexana", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Summon-Knight", "Wave-Clear", "CC-Chain"], "countered_by": ["Ling", "Hayabusa", "Nolan", "Fanny"]}, {"id": 124, "name": "Wanwan", "roles": ["Marksman"], "lanes": ["Gold"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Late", "draft_tags": ["Purify-S2", "Immune-Ult", "DPS"], "countered_by": ["Phoveus", "Khufra", "Minsitthar", "Winter Crown"]}, {"id": 125, "name": "X.Borg", "roles": ["Fighter"], "lanes": ["EXP", "Jungle"], "damage_type": "True", "mobility": "Low", "cc": "Low", "power_spike": "Mid", "draft_tags": ["True-DMG", "Firaga-Armor", "Anti-Tank"], "countered_by": ["Esmeralda", "Hayabusa", "Nolan", "Lancelot"]}, {"id": 126, "name": "Xavier", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Late", "draft_tags": ["Global-Ult", "Zone-CC", "Scaling"], "countered_by": ["Ling", "Hayabusa", "Nolan", "Fanny"]}, {"id": 127, "name": "Yi Sun-shin", "roles": ["Assassin", "Marksman"], "lanes": ["Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Mid", "draft_tags": ["Global-Vision-Ult", "DPS", "Objective"], "countered_by": ["Saber", "Fanny", "Ling", "Hayabusa"]}, {"id": 128, "name": "Yin", "roles": ["Fighter", "Assassin"], "lanes": ["Jungle", "EXP"], "damage_type": "Physical", "mobility": "High", "cc": "High", "power_spike": "Early", "draft_tags": ["Domain-Ult", "Pickoff", "Snowball"], "countered_by": ["Purify", "Winter Crown", "Antique Cuirass", "Valir"]}, {"id": 129, "name": "Yu Zhong", "roles": ["Fighter"], "lanes": ["EXP"], "damage_type": "Physical", "mobility": "High", "cc": "High", "power_spike": "Early", "draft_tags": ["Backline-Dragon", "Sustain", "Dive"], "countered_by": ["Baxia", "Sea Halberd", "Dominance Ice", "Karrie"]}, {"id": 130, "name": "Yve", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Zone-Slow", "Huge-Board", "Teamfight"], "countered_by": ["Ling", "Hayabusa", "Fanny", "Nolan"]}, {"id": 131, "name": "Zetian", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Global-Reveal-Stun", "Zone", "Poke"], "countered_by": ["Ling", "Hayabusa", "Nolan", "Athena's Shield"]}, {"id": 132, "name": "Zhask", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "Medium", "power_spike": "Mid", "draft_tags": ["Spawn-Turret", "Anti-Dive", "Push"], "countered_by": ["Radiant Armor", "Pharsa", "Novaria", "Luo Yi"]}, {"id": 133, "name": "Zhuxin", "roles": ["Mage"], "lanes": ["Mid"], "damage_type": "Magic", "mobility": "Low", "cc": "High", "power_spike": "Mid", "draft_tags": ["Channel-Throw-CC", "Anti-Frontline", "Zone"], "countered_by": ["Ling", "Nolan", "Lancelot", "Alice"]}, {"id": 134, "name": "Zilong", "roles": ["Fighter", "Assassin"], "lanes": ["EXP", "Jungle"], "damage_type": "Physical", "mobility": "High", "cc": "Low", "power_spike": "Late", "draft_tags": ["Split-Push", "Burst", "Speed"], "countered_by": ["Dominance Ice", "Antique Cuirass", "Khufra", "Saber"]}];
+      const ITEMS_DB = [{"id": 1, "name": "Berserker's Fury", "category": "Attack", "tier": "T3", "gold_cost": 2390, "key_effect": "Crit Damage", "use_or_counter": "Crit hyper-carries & Ling", "tag": "Core"}, {"id": 2, "name": "Blade of Despair", "category": "Attack", "tier": "T3", "gold_cost": 3010, "key_effect": "Max Physical Attack", "use_or_counter": "Late-game snowball finisher", "tag": "Core"}, {"id": 3, "name": "Blade of the Heptaseas", "category": "Attack", "tier": "T3", "gold_cost": 1950, "key_effect": "Ambush Burst + Pen", "use_or_counter": "Squishy mages & marksmen", "tag": "Counter/Core"}, {"id": 4, "name": "Corrosion Scythe", "category": "Attack", "tier": "T3", "gold_cost": 2050, "key_effect": "Attack Speed + Slow", "use_or_counter": "Mobile targets & objective melt", "tag": "Core"}, {"id": 5, "name": "Demon Hunter Sword", "category": "Attack", "tier": "T3", "gold_cost": 2180, "key_effect": "Max-HP % Shred", "use_or_counter": "High-HP tanks (Hylos, Belerick, Barats, Fredrinn)", "tag": "Counter"}, {"id": 6, "name": "Endless Battle", "category": "Attack", "tier": "T3", "gold_cost": 2330, "key_effect": "True DMG + Sustain + CDR", "use_or_counter": "Skill-weaving assassins & fighters", "tag": "Core"}, {"id": 7, "name": "Golden Staff", "category": "Attack", "tier": "T3", "gold_cost": 2000, "key_effect": "On-Hit Amplifier", "use_or_counter": "Pairs with DHS + Corrosion for tank shredding", "tag": "Core"}, {"id": 8, "name": "Great Dragon Spear", "category": "Attack", "tier": "T3", "gold_cost": 2140, "key_effect": "Ult Move Speed + Crit", "use_or_counter": "Mobile chase/disengage after Ult", "tag": "Core"}, {"id": 9, "name": "Haas' Claws", "category": "Attack", "tier": "T3", "gold_cost": 2020, "key_effect": "Crit + Lifesteal", "use_or_counter": "Sustained trades on crit cores", "tag": "Core"}, {"id": 10, "name": "Hunter Strike", "category": "Attack", "tier": "T3", "gold_cost": 2010, "key_effect": "Pen + Rotation Speed", "use_or_counter": "Immobile squishies & fast map tempo", "tag": "Core"}, {"id": 11, "name": "Malefic Gun", "category": "Attack", "tier": "T3", "gold_cost": 2120, "key_effect": "Range + % Armor Pen", "use_or_counter": "Armor tanks for marksmen", "tag": "Counter"}, {"id": 12, "name": "Malefic Roar", "category": "Attack", "tier": "T3", "gold_cost": 2060, "key_effect": "% Physical Penetration", "use_or_counter": "High-armor tanks (Tigreal, Grock, Gatotkaca, Blade Armor)", "tag": "Counter"}, {"id": 13, "name": "Rose Gold Meteor", "category": "Attack", "tier": "T3", "gold_cost": 1820, "key_effect": "Anti-Magic Shield", "use_or_counter": "Magic burst assassins & mages on physical carries", "tag": "Counter"}, {"id": 14, "name": "Sea Halberd", "category": "Attack", "tier": "T3", "gold_cost": 2050, "key_effect": "Anti-Heal + Anti-HP", "use_or_counter": "Healers & sustain (Estes, Floryn, Angela, Alice, Yu Zhong, Ruby, Uranus)", "tag": "Counter"}, {"id": 15, "name": "Sky Piercer", "category": "Attack/Magic", "tier": "T3", "gold_cost": 1500, "key_effect": "Low-HP Execute", "use_or_counter": "Snowballing finishers (only buy when ahead/even; sell if behind)", "tag": "Situational"}, {"id": 16, "name": "War Axe", "category": "Attack", "tier": "T3", "gold_cost": 2100, "key_effect": "Sustained True DMG + Spell Vamp", "use_or_counter": "Extended fights & bruiser junglers (Lukas, Suyou, Aulus, Alpha)", "tag": "Core"}, {"id": 17, "name": "Wind of Nature", "category": "Attack", "tier": "T3", "gold_cost": 1910, "key_effect": "2s Physical Immunity (Active)", "use_or_counter": "Physical burst assassins/MMs (Saber, Hayabusa, Ling, Brody, Claude)", "tag": "Counter"}, {"id": 18, "name": "Windtalker", "category": "Attack", "tier": "T3", "gold_cost": 1880, "key_effect": "Attack Speed + Move Speed + Wave Clear", "use_or_counter": "Fast farming & split-push", "tag": "Core"}, {"id": 19, "name": "Winter Crown", "category": "Attack/Magic", "tier": "T3", "gold_cost": 1910, "key_effect": "2s Freeze Immunity (Active)", "use_or_counter": "Any lethal burst or lock-on Ult (Saber, Hayabusa, Yin, Harley)", "tag": "Counter"}, {"id": 20, "name": "Fleeting Time", "category": "Adaptive", "tier": "T3", "gold_cost": 2050, "key_effect": "Ult CDR on Kill/Assist", "use_or_counter": "Ult-reliant teamfight initiators & reset heroes", "tag": "Situational"}, {"id": 21, "name": "Fury Hammer", "category": "Attack", "tier": "T2", "gold_cost": 830, "key_effect": "+35 Phys Atk, +12 Phys Pen", "use_or_counter": "Early spike—bypasses Dreadnaught Armor / Steel Legplates", "tag": "Early Counter"}, {"id": 22, "name": "Legion Sword", "category": "Attack", "tier": "T2", "gold_cost": 910, "key_effect": "+60 Phys Atk", "use_or_counter": "Raw AD component for BoD / Malefic Roar / Sea Halberd", "tag": "Component"}, {"id": 23, "name": "Magic Blade", "category": "Attack", "tier": "T2", "gold_cost": 1050, "key_effect": "+40 Phys Atk, +18 Magic Def + Lifeline Shield", "use_or_counter": "Sit on early vs Eudora, Harley, Kagura, Pharsa burst", "tag": "Early Counter"}, {"id": 24, "name": "Ogre Tomahawk", "category": "Attack", "tier": "T2", "gold_cost": 650, "key_effect": "+35 Phys Atk, +150 HP", "use_or_counter": "Early skirmish spike before 2:00 Turtle (War Axe component)", "tag": "Early Semi"}, {"id": 25, "name": "Regular Spear", "category": "Attack", "tier": "T2", "gold_cost": 600, "key_effect": "+20 Phys Atk, +10% CDR", "use_or_counter": "CDR component for Endless Battle / Hunter Strike", "tag": "Component"}, {"id": 26, "name": "Rogue Meteor", "category": "Attack", "tier": "T2", "gold_cost": 900, "key_effect": "+30 Phys Atk, +10% Crit", "use_or_counter": "Crit component for Berserker's Fury / Haas' Claws", "tag": "Component"}, {"id": 27, "name": "Swift Crossbow", "category": "Attack", "tier": "T2", "gold_cost": 1000, "key_effect": "+20% Attack Speed + on-hit Phys DMG", "use_or_counter": "Early fast clear for Sun, Popol, Aulus, Julian", "tag": "Early Semi"}, {"id": 28, "name": "Dagger", "category": "Attack", "tier": "T1", "gold_cost": 250, "key_effect": "+15 Phys Atk", "use_or_counter": "Base attack component", "tag": "Base"}, {"id": 29, "name": "Iron Hunting Bow", "category": "Attack", "tier": "T1", "gold_cost": 450, "key_effect": "+10 Phys Atk, +5% CDR", "use_or_counter": "Base CDR + AD component", "tag": "Base"}, {"id": 30, "name": "Javelin", "category": "Attack", "tier": "T1", "gold_cost": 320, "key_effect": "+8% Crit Chance", "use_or_counter": "Base crit component", "tag": "Base"}, {"id": 31, "name": "Knife", "category": "Attack", "tier": "T1", "gold_cost": 280, "key_effect": "+10% Attack Speed", "use_or_counter": "Base attack speed component", "tag": "Base"}, {"id": 32, "name": "Vampire Mallet", "category": "Attack", "tier": "T1", "gold_cost": 400, "key_effect": "+8 Phys Atk, +8% Lifesteal", "use_or_counter": "Cheap early jungle HP sustain while farming buffs", "tag": "Early Semi"}, {"id": 33, "name": "Expert Gloves", "category": "Attack/Magic", "tier": "T1", "gold_cost": 500, "key_effect": "+10% Attack Speed / Adaptive", "use_or_counter": "Shared attack speed component", "tag": "Base"}, {"id": 34, "name": "Power Potion", "category": "Attack", "tier": "Potion", "gold_cost": 1500, "key_effect": "Temporary +30 Phys Atk & +15% Lifesteal (120s)", "use_or_counter": "Full-build late-game Lord fight buff", "tag": "Late-Game"}, {"id": 35, "name": "Blood Wings", "category": "Magic", "tier": "T3", "gold_cost": 2100, "key_effect": "Magic Shield + Move Speed", "use_or_counter": "Survivability & burst safety for mages/magic cores", "tag": "Counter/Core"}, {"id": 36, "name": "Clock of Destiny", "category": "Magic", "tier": "T3", "gold_cost": 2030, "key_effect": "Hybrid Def + HP/Mana Regen", "use_or_counter": "Magic tanks & bruisers (Alice, Hylos, Cecilion)", "tag": "Core"}, {"id": 37, "name": "Concentrated Energy", "category": "Magic", "tier": "T3", "gold_cost": 2020, "key_effect": "Spell Vamp + Magic Power Ramp", "use_or_counter": "Sustained magic fighters/junglers (Julian, Alice, Joy)", "tag": "Core"}, {"id": 38, "name": "Divine Glaive", "category": "Magic", "tier": "T3", "gold_cost": 1970, "key_effect": "% Magic Penetration", "use_or_counter": "Enemy Athena's Shield / Radiant Armor stacks", "tag": "Counter"}, {"id": 39, "name": "Enchanted Talisman", "category": "Magic", "tier": "T3", "gold_cost": 1870, "key_effect": "Mana Regen + 20% CDR + Max CDR Cap", "use_or_counter": "Mana-hungry spam mages/supports", "tag": "Core"}, {"id": 40, "name": "Feather of Heaven", "category": "Magic", "tier": "T3", "gold_cost": 2030, "key_effect": "Magic Basic Attacks + ASPD", "use_or_counter": "Julian, Harith, Natan, Kimmy sustained magic DPS", "tag": "Core"}, {"id": 41, "name": "Flask of the Oasis", "category": "Magic", "tier": "T3", "gold_cost": 1850, "key_effect": "Healer Clutch Shield", "use_or_counter": "Supports saving low-HP allies", "tag": "Support"}, {"id": 42, "name": "Genius Wand", "category": "Magic", "tier": "T3", "gold_cost": 2000, "key_effect": "Flat Magic Defense Shred", "use_or_counter": "Early-game squishies with low Magic Defense", "tag": "Counter/Core"}, {"id": 43, "name": "Glowing Wand", "category": "Magic", "tier": "T3", "gold_cost": 2150, "key_effect": "Anti-Heal + HP Burn", "use_or_counter": "Healers, shields, and high-HP regen (Estes, Floryn, Angela, Uranus, Alice)", "tag": "Counter"}, {"id": 44, "name": "Holy Crystal", "category": "Magic", "tier": "T3", "gold_cost": 3000, "key_effect": "Max Magic Power Scaling (+21-35%)", "use_or_counter": "Late-game magic burst power spike", "tag": "Core"}, {"id": 45, "name": "Ice Queen Wand", "category": "Magic", "tier": "T3", "gold_cost": 2040, "key_effect": "Stacking Slow + Spell Vamp", "use_or_counter": "Immobile melee fighters/tanks", "tag": "Counter"}, {"id": 46, "name": "Lightning Truncheon", "category": "Magic", "tier": "T3", "gold_cost": 2250, "key_effect": "AoE Burst Echo", "use_or_counter": "Clumped squishy comps", "tag": "Core"}, {"id": 47, "name": "Starlium Scythe", "category": "Magic", "tier": "T3", "gold_cost": 2220, "key_effect": "True DMG Skill-Weave + Lifesteal", "use_or_counter": "Skill-weaving magic assassins/junglers", "tag": "Core"}, {"id": 48, "name": "Wishing Lantern", "category": "Magic", "tier": "T3", "gold_cost": 2250, "key_effect": "Current-HP Magic Shred (8%)", "use_or_counter": "High-HP tanks (Hylos, Fredrinn, Belerick, Gloo, Barats)", "tag": "Counter"}, {"id": 49, "name": "Azure Blade", "category": "Magic", "tier": "T2", "gold_cost": 600, "key_effect": "+10% CDR, +4 Mana Regen + True DMG weave", "use_or_counter": "Early clear boost for skill-weaving magic cores", "tag": "Early Semi"}, {"id": 50, "name": "Elegant Gem", "category": "Magic", "tier": "T2", "gold_cost": 700, "key_effect": "+300 HP, +380 Mana + Heal on Level-Up", "use_or_counter": "Sit on early for sustain on Alice, Hylos, or mana-heavy tanks/mages", "tag": "Early Counter"}, {"id": 51, "name": "Exotic Veil", "category": "Magic", "tier": "T2", "gold_cost": 600, "key_effect": "+30 Magic Power, +5% Move Speed", "use_or_counter": "Cheap early rotation speed + AP bump", "tag": "Early Semi"}, {"id": 52, "name": "Magic Wand", "category": "Magic", "tier": "T2", "gold_cost": 820, "key_effect": "+45 Magic Power", "use_or_counter": "Raw AP component for Holy Crystal / Wishing Lantern / Blood Wings", "tag": "Component"}, {"id": 53, "name": "Mystic Container", "category": "Magic", "tier": "T2", "gold_cost": 500, "key_effect": "+15 Magic Power, +300 HP", "use_or_counter": "Early HP buffer for diving magic junglers (Julian, Alice, Joy)", "tag": "Early Semi"}, {"id": 54, "name": "Tome of Evil", "category": "Magic", "tier": "T2", "gold_cost": 950, "key_effect": "+35 Magic Power, +8% CDR, +20 Mana Regen", "use_or_counter": "Buy early if enemy invades/steals your Purple Buff", "tag": "Early Counter"}, {"id": 55, "name": "Book of Sages", "category": "Magic", "tier": "T1", "gold_cost": 450, "key_effect": "+8 Magic Power, +5% CDR", "use_or_counter": "Base CDR magic component", "tag": "Base"}, {"id": 56, "name": "Magic Necklace", "category": "Magic", "tier": "T1", "gold_cost": 120, "key_effect": "+2 Mana Regen", "use_or_counter": "Ultra-cheap early mana sustain", "tag": "Base"}, {"id": 57, "name": "Mystery Codex", "category": "Magic", "tier": "T1", "gold_cost": 300, "key_effect": "+15 Magic Power", "use_or_counter": "Base magic power component", "tag": "Base"}, {"id": 58, "name": "Power Crystal", "category": "Magic", "tier": "T1", "gold_cost": 220, "key_effect": "+280 Mana", "use_or_counter": "Base mana component", "tag": "Base"}, {"id": 59, "name": "Magic Potion", "category": "Magic", "tier": "Potion", "gold_cost": 1500, "key_effect": "Temporary +30 Magic Power & +5% CDR (120s)", "use_or_counter": "Full-build late-game Lord fight buff", "tag": "Late-Game"}, {"id": 60, "name": "Antique Cuirass", "category": "Defense", "tier": "T3", "gold_cost": 2170, "key_effect": "Anti-Physical Skill Burst", "use_or_counter": "Saber, Nolan, Hirara, Fanny, Suyou, Lancelot, Brody, Paquito", "tag": "Counter"}, {"id": 61, "name": "Athena's Shield", "category": "Defense", "tier": "T3", "gold_cost": 2150, "key_effect": "Anti-Magic Burst", "use_or_counter": "Eudora, Kadita, Luo Yi, Harley, Gusion, Kagura, Pharsa", "tag": "Counter"}, {"id": 62, "name": "Blade Armor", "category": "Defense", "tier": "T3", "gold_cost": 1910, "key_effect": "Anti-Crit + Basic Attack Reflect", "use_or_counter": "Miya, Moskov, Claude, Bruno, Irithel, Sun", "tag": "Counter"}, {"id": 63, "name": "Brute Force Breastplate", "category": "Defense", "tier": "T3", "gold_cost": 2070, "key_effect": "Move Speed + CC Reduction + Stacking Def", "use_or_counter": "Extended skirmishes on fighter/bruiser junglers", "tag": "Core"}, {"id": 64, "name": "Chastise Pauldron", "category": "Defense", "tier": "T3", "gold_cost": 2100, "key_effect": "Physical Def + Anti-Basic Attack Passive", "use_or_counter": "High physical DPS duelists & marksmen", "tag": "Counter"}, {"id": 65, "name": "Cursed Helmet", "category": "Defense", "tier": "T3", "gold_cost": 1910, "key_effect": "HP + AoE Magic Burn", "use_or_counter": "Tank jungler fast clear (Fredrinn, Akai, Barats)", "tag": "Core"}, {"id": 66, "name": "Dominance Ice", "category": "Defense", "tier": "T3", "gold_cost": 2010, "key_effect": "Anti-Heal + Attack Speed Slow + Phys Def", "use_or_counter": "Melee healers & attack-speed fighters/MMs", "tag": "Counter"}, {"id": 67, "name": "Guardian Helmet", "category": "Defense", "tier": "T3", "gold_cost": 2200, "key_effect": "Max HP + Out-of-Combat Regen", "use_or_counter": "Poke comps & heavy HP scaling", "tag": "Counter/Core"}, {"id": 68, "name": "Immortality", "category": "Defense", "tier": "T3", "gold_cost": 2120, "key_effect": "Resurrect Passive", "use_or_counter": "Late-game 6th-slot Lord fight insurance", "tag": "Situational"}, {"id": 69, "name": "Oracle", "category": "Defense", "tier": "T3", "gold_cost": 1860, "key_effect": "+30% Heal/Shield Amp + Magic Def", "use_or_counter": "Sustain junglers or paired with ally Floryn/Angela/Estes", "tag": "Synergy"}, {"id": 70, "name": "Queen's Wings", "category": "Defense", "tier": "T3", "gold_cost": 2250, "key_effect": "Low-HP DMG Reduction + Spell Vamp", "use_or_counter": "Burst survival on fighter junglers (Lukas, Suyou, Yu Zhong, Alpha)", "tag": "Core"}, {"id": 71, "name": "Radiant Armor", "category": "Defense", "tier": "T3", "gold_cost": 1880, "key_effect": "Anti-Magic DPS (Stacking MDef)", "use_or_counter": "Zhuxin, Chang'e, Kimmy, Natan, Lylia, Harith, Cyclops, Gord", "tag": "Counter"}, {"id": 72, "name": "Thunder Belt", "category": "Defense", "tier": "T3", "gold_cost": 1820, "key_effect": "Stacking Hybrid Def + True DMG Slow", "use_or_counter": "Long games on frontline brawlers/roamers", "tag": "Scaling"}, {"id": 73, "name": "Ares Belt", "category": "Defense", "tier": "T2", "gold_cost": 700, "key_effect": "+770 HP", "use_or_counter": "Early raw HP cushion vs True Damage (Alpha, Karrie, X.Borg, Martis)", "tag": "Early Counter"}, {"id": 74, "name": "Black Ice Shield", "category": "Defense", "tier": "T2", "gold_cost": 880, "key_effect": "Mixed Physical & Magic Defense", "use_or_counter": "Affordable mixed defense early when ganked by both phys & magic", "tag": "Early Counter"}, {"id": 75, "name": "Dreadnaught Armor", "category": "Defense", "tier": "T2", "gold_cost": 730, "key_effect": "+30 Phys Def; reduces attacker skill Phys DMG up to 12%", "use_or_counter": "Best early counter to Fanny, Saber, Suyou, Nolan, Paquito", "tag": "Early Counter"}, {"id": 76, "name": "Molten Essence", "category": "Defense", "tier": "T2", "gold_cost": 800, "key_effect": "+540 HP + AoE Burn", "use_or_counter": "Rush first on tank junglers (Fredrinn, Akai, Baxia, Barats) for clear speed", "tag": "Early Semi"}, {"id": 77, "name": "Silence Robe", "category": "Defense", "tier": "T2", "gold_cost": 1020, "key_effect": "+540 HP, +23 Magic Def + Magic Shield", "use_or_counter": "Sit on early vs Eudora, Kadita, Harley, Gusion, Luo Yi, Aurora", "tag": "Early Counter"}, {"id": 78, "name": "Steel Legplates", "category": "Defense", "tier": "T2", "gold_cost": 630, "key_effect": "+35 Phys Def", "use_or_counter": "Cheapest high-value early armor vs physical lane/jungle bullies", "tag": "Early Counter"}, {"id": 79, "name": "Healing Necklace", "category": "Defense", "tier": "T1", "gold_cost": 140, "key_effect": "+4 HP Regen", "use_or_counter": "Base HP regen component", "tag": "Base"}, {"id": 80, "name": "Hero's Ring", "category": "Defense", "tier": "T1", "gold_cost": 450, "key_effect": "+150 HP, +5% CDR", "use_or_counter": "Base HP + CDR component", "tag": "Base"}, {"id": 81, "name": "Leather Jerkin", "category": "Defense", "tier": "T1", "gold_cost": 220, "key_effect": "+18 Phys Def", "use_or_counter": "Base armor component", "tag": "Base"}, {"id": 82, "name": "Magic Resist Cloak", "category": "Defense", "tier": "T1", "gold_cost": 220, "key_effect": "+18 Magic Def", "use_or_counter": "Base magic defense component", "tag": "Base"}, {"id": 83, "name": "Vitality Crystal", "category": "Defense", "tier": "T1", "gold_cost": 300, "key_effect": "+230 HP", "use_or_counter": "Base HP component", "tag": "Base"}, {"id": 84, "name": "Rock Potion", "category": "Defense", "tier": "Potion", "gold_cost": 1500, "key_effect": "Temporary +500 HP & +15% Resilience (120s)", "use_or_counter": "Full-build late-game Lord fight buff", "tag": "Late-Game"}, {"id": 85, "name": "Boots", "category": "Movement", "tier": "T1", "gold_cost": 250, "key_effect": "+20 Move Speed", "use_or_counter": "Base boots (buy first for Jungle clear tempo)", "tag": "Base"}, {"id": 86, "name": "Arcane Boots", "category": "Movement", "tier": "T2", "gold_cost": 690, "key_effect": "+40 Move Speed, +10 Magic Pen", "use_or_counter": "Early magic burst junglers (Julian, Gusion, Harley, Aamon, Karina)", "tag": "Magic"}, {"id": 87, "name": "Demon Boots", "category": "Movement", "tier": "T2", "gold_cost": 720, "key_effect": "+40 Move Speed, +6 Mana Regen", "use_or_counter": "Mana-heavy casters without Purple Buff", "tag": "Sustain"}, {"id": 88, "name": "Magic Boots", "category": "Movement", "tier": "T2", "gold_cost": 710, "key_effect": "+40 Move Speed, +10% CDR", "use_or_counter": "Low-CC comps when Ult tempo matters (Saber, Julian, Nolan)", "tag": "CDR"}, {"id": 89, "name": "Rapid Boots", "category": "Movement", "tier": "T2", "gold_cost": 750, "key_effect": "+65 Move Speed, +35% Slow Reduction", "use_or_counter": "High map-tempo roam/jungle pressure", "tag": "Tempo"}, {"id": 90, "name": "Swift Boots", "category": "Movement", "tier": "T2", "gold_cost": 710, "key_effect": "+40 Move Speed, +15% Attack Speed", "use_or_counter": "Attack-speed junglers (Sun, Popol, Aulus, Hayabusa)", "tag": "ASPD"}, {"id": 91, "name": "Tough Boots", "category": "Movement", "tier": "T2", "gold_cost": 700, "key_effect": "+40 Move Speed, +22 Magic Def, -30% CC Duration", "use_or_counter": "Default vs heavy CC chains (Tigreal, Selena, Aurora, Eudora, Zhuxin)", "tag": "Counter"}, {"id": 92, "name": "Warrior Boots", "category": "Movement", "tier": "T2", "gold_cost": 720, "key_effect": "+40 Move Speed, +22 Phys Def (+25 stacks vs Basic Atk)", "use_or_counter": "Early physical basic-attack pressure", "tag": "Counter"}, {"id": 93, "name": "Ice Retribution", "category": "Jungling", "tier": "Blessing", "gold_cost": 0, "key_effect": "Steals Movement Speed from enemy hero (4s)", "use_or_counter": "Mobility/DPS junglers (Hirara, Nolan, Ling, Sun, Yi Sun-shin, Aulus)", "tag": "Jungle"}, {"id": 94, "name": "Flame Retribution", "category": "Jungling", "tier": "Blessing", "gold_cost": 0, "key_effect": "Steals Physical Attack & Magic Power (4s)", "use_or_counter": "Burst 1v1 junglers (Saber, Julian, Gusion, Harley)", "tag": "Jungle"}, {"id": 95, "name": "Bloody Retribution", "category": "Jungling", "tier": "Blessing", "gold_cost": 0, "key_effect": "Steals Max HP over 4s based on extra HP", "use_or_counter": "Tank/Fighter sustain junglers (Fredrinn, Lukas, Alice, Barats, Baxia)", "tag": "Jungle"}, {"id": 96, "name": "Conceal", "category": "Roaming", "tier": "Blessing", "gold_cost": 0, "key_effect": "Team AoE stealth + Move Speed burst", "use_or_counter": "Setter tanks (Tigreal, Atlas, Khufra, Minotaur, Akai)", "tag": "Roam"}, {"id": 97, "name": "Encourage", "category": "Roaming", "tier": "Blessing", "gold_cost": 0, "key_effect": "Passive AoE Attack/Magic Power & ASPD aura", "use_or_counter": "Teamfight frontline & bruiser roamers", "tag": "Roam"}, {"id": 98, "name": "Favor", "category": "Roaming", "tier": "Blessing", "gold_cost": 0, "key_effect": "Bonus heal burst to lowest-HP ally on heal/shield", "use_or_counter": "Healers (Estes, Floryn, Angela, Rafaela, Minotaur)", "tag": "Roam"}, {"id": 99, "name": "Dire Hit", "category": "Roaming", "tier": "Blessing", "gold_cost": 0, "key_effect": "Bonus Hybrid HP% execute DMG to low-HP enemies", "use_or_counter": "Assassin/Burst roamers (Saber, Natalia, Selena, Kadita)", "tag": "Roam"}];
+      const COUNTER_BUY_RULES = [{"threat": "Enemy has Healer / Heavy Sustain (Estes, Floryn, Angela, Alice, Yu Zhong, Ruby, Uranus)", "physical_answer": "Sea Halberd (3rd item)", "magic_answer": "Glowing Wand (2nd-3rd item)", "tank_answer": "Dominance Ice", "early_semi": "Sit on Fury Hammer (830g) first if you need kill pressure before finishing Sea Halberd."}, {"threat": "Enemy has One-Shot Magic Burst (Eudora, Kadita, Harley, Gusion, Luo Yi, Pharsa)", "physical_answer": "Rose Gold Meteor", "magic_answer": "Winter Crown", "tank_answer": "Athena's Shield", "early_semi": "Magic Blade (1050g) or Silence Robe (1020g) right after boots."}, {"threat": "Enemy has Continuous Magic DPS (Zhuxin, Kimmy, Lylia, Harith, Natan, Chang'e)", "physical_answer": "Radiant Armor (5th/6th)", "magic_answer": "Radiant Armor", "tank_answer": "Radiant Armor", "early_semi": "Silence Robe (1020g) until mid-game."}, {"threat": "Enemy has Physical Skill-Combo Burst (Saber, Nolan, Hirara, Fanny, Suyou, Paquito, Brody)", "physical_answer": "Wind of Nature or Antique Cuirass", "magic_answer": "Winter Crown", "tank_answer": "Antique Cuirass", "early_semi": "Dreadnaught Armor (730g) or Steel Legplates (630g)."}, {"threat": "Enemy has Attack-Speed / Crit Carry (Miya, Moskov, Claude, Irithel, Bruno, Sun)", "physical_answer": "Wind of Nature (active)", "magic_answer": "Winter Crown", "tank_answer": "Blade Armor + Dominance Ice", "early_semi": "Steel Legplates (630g)."}, {"threat": "Enemy has High-HP Tank Frontline (Hylos, Fredrinn, Belerick, Barats, Gloo)", "physical_answer": "Demon Hunter Sword + Malefic Roar", "magic_answer": "Wishing Lantern + Divine Glaive", "tank_answer": "Cursed Helmet + Dominance Ice", "early_semi": "Fury Hammer (830g) -> Malefic Roar."}];
+      const MACRO_DB = {"meta": {"game": "Mobile Legends: Bang Bang (MLBB)", "season": "Season 43 (Dec 2026)", "description": "Complete MLBB Jungle buff knowledge, creep spawn/respawn timers, all 7 Emblem sets & talents, counter-emblem rules, and match-state rotation variables (ahead/even/behind, invade defense, map variants)."}, "jungle_buffs_and_creeps": [{"name": "Purple Buff (Thunder Fenrir)", "first_spawn": "00:20", "respawn": "90s after kill", "duration_on_hero": "75s (drops to killer on death)", "effects": "Reduces skill cooldowns, lowers mana & energy costs, and restores HP on kill (3% per minion, 8% per hero, 12% per creep).", "priority": "Mandatory for energy/mana-hungry assassins & casters (Hirara, Nolan, Ling, Fanny, Hayabusa, Saber, Suyou, Alice, Julian)."}, {"name": "Orange / Red Buff (Molten Fiend)", "first_spawn": "00:20", "respawn": "90s after kill", "duration_on_hero": "75s (drops to killer on death)", "effects": "Adds bonus True Damage and slows enemies on attack.", "priority": "Best first start for auto-attack, DPS, and bruiser junglers (Sun, Lukas, Aulus, Fredrinn, Yi Sun-shin, Popol and Kupa)."}, {"name": "Lithowanderer (Walkie Grass)", "first_spawn": "00:35", "respawn": "120s after kill", "effects": "Grants Walkie Grass (mana regen + river movement speed) and spawns a Stone Roamer that patrols the river revealing nearby enemies.", "priority": "Contest only if your Mid and Roam have lane priority; never die solo for Litho."}, {"name": "Small Jungle Camps (Fire Beetle, Lava Golem, Horned Lizard)", "first_spawn": "00:20 (Beetle/Golem ~00:31-00:40)", "respawn": "~70s after kill", "effects": "Gold, EXP, and small Healing Buff (Beetle spawns a mini Crammer for guaranteed Level 4).", "priority": "Chain efficiently to hit Level 4 before 01:40; do not steal laner minions before 02:00."}, {"name": "Scavenger Crab (Gold/EXP River Crab)", "first_spawn": "Little Crab ~00:42", "respawn": "Frequent early", "effects": "Small Gold Buff (30-60 bonus gold over time).", "priority": "Usually left for your Gold/EXP laner; take only when rotating past safely."}, {"name": "Turtle", "first_spawn": "02:00 (always spawns EXP lane side)", "respawn": "120s after kill (if killed before 06:00; up to 4 per match)", "effects": "Teamwide Gold (60/70/80 per hero), EXP, and 120s shield (stronger shield + attack bonus for the killer). On the Healing Turtle map variant, summons an allied Turtle that heals and pushes.", "priority": "Never force Turtle if outnumbered or your Mid/EXP are dead—trade opposite buff or Gold turret instead."}, {"name": "Lord", "first_spawn": "08:00 (evolves stronger late game)", "respawn": "180s after kill (shorter very late game)", "effects": "Enhances minions and marches down enemy's strongest lane; charges and disables the first turret it hits.", "priority": "Do NOT start Lord with enemy jungler alive and nearby unless your team zones them out or you have a numbers advantage."}], "emblem_sets": [{"name": "Basic Common Emblem", "fixed_stats": "Hybrid Regen, HP, Adaptive Attack", "native_talents": ["Thrill", "Swift", "Wilderness Blessing", "Seasoned Hunter", "Impure Rage", "Quantum Charge", "War Cry", "Temporal Reign"]}, {"name": "Custom Tank Emblem", "fixed_stats": "+500 HP, +10 Hybrid Defense, +4 HP Regen", "native_talents": ["Vitality", "Tenacity", "Concussive Blast"]}, {"name": "Custom Assassin Emblem", "fixed_stats": "+14 Adaptive Pen, +10 Adaptive Attack, +3% Move Speed", "native_talents": ["Rupture", "Master Assassin", "Killing Spree"]}, {"name": "Custom Mage Emblem", "fixed_stats": "+30 Magic Power, +5% CDR, +8 Magic Pen", "native_talents": ["Inspire", "Bargain Hunter", "Lethal Ignition"]}, {"name": "Custom Fighter Emblem", "fixed_stats": "+10% Hybrid Lifesteal, +16 Adaptive Attack, +8 Hybrid Defense", "native_talents": ["Firmness", "Festival of Blood", "Brave Smite"]}, {"name": "Custom Support Emblem", "fixed_stats": "+12% Healing Effect, +10% CDR, +6% Move Speed", "native_talents": ["Agility", "Pull Yourself Together", "Focusing Mark"]}, {"name": "Custom Marksman Emblem", "fixed_stats": "+15% Attack Speed, +16 Adaptive Attack, +10% Adaptive Pen", "native_talents": ["Fatal", "Weapon Master", "Weakness Finder"]}], "emblem_talents_reference": {"tier1": [{"name": "Thrill", "effect": "+16 Adaptive Attack", "use": "Raw early damage & clear speed"}, {"name": "Swift", "effect": "+10% Attack Speed", "use": "Sun, Popol, Aulus, Julian (basic-attack clears)"}, {"name": "Rupture", "effect": "+5 Adaptive Penetration", "use": "Default on burst assassins (Saber, Nolan, Hirara, Lancelot, Hayabusa)"}, {"name": "Vitality", "effect": "+225 Max HP", "use": "Tank junglers & anti-invade survival (Fredrinn, Akai, Alice, Barats)"}, {"name": "Firmness", "effect": "+8 Hybrid Defense", "use": "Bruiser skirmishes (Lukas, Alpha, Suyou vs early invaders)"}, {"name": "Agility", "effect": "+4% Movement Speed", "use": "Fast map tempo & kiting"}, {"name": "Inspire", "effect": "+5% CDR & +2 Mana Regen", "use": "Skill-spam magic junglers"}, {"name": "Fatal", "effect": "+5% Crit Chance & +5% Crit Damage", "use": "Ling & crit builds"}], "tier2": [{"name": "Seasoned Hunter", "effect": "+15% DMG vs Lord & Turtle (half vs regular creeps)", "use": "Default Jungle Tier 2 for objective control"}, {"name": "Wilderness Blessing", "effect": "+10% Move Speed in Jungle & River", "use": "Out-rotate enemy jungler on high-tempo maps"}, {"name": "Master Assassin", "effect": "+7% DMG vs isolated enemy hero", "use": "Swap in over Seasoned Hunter on pure pickoff assassins (Saber, Hayabusa) vs squishy comps"}, {"name": "Tenacity", "effect": "+5% Damage Reduction below 50% HP", "use": "Counter-emblem vs heavy enemy burst (Eudora, Saber, Fanny, Kadita)"}, {"name": "Festival of Blood", "effect": "+6% Spell Vamp (+0.5% per kill/assist up to 12 stacks)", "use": "Sustain fighter junglers (Lukas, Alice, Alpha)"}, {"name": "Bargain Hunter", "effect": "Buy equipment at 95% gold cost", "use": "Faster late-game scaling spike"}, {"name": "Pull Yourself Together", "effect": "-12% Battle Spell & Active Item CDR (stacks to -20%)", "use": "Active-item/Retri tempo setups"}, {"name": "Weapon Master", "effect": "+8% extra Phys/Magic power from gear, emblem & skills", "use": "Scaling late-game carries"}], "core": [{"name": "Killing Spree", "effect": "Damaging hero below 30% HP restores 15% lost HP & +20% Move Speed (resets on kill)", "use": "Dive/reset assassins (Hirara, Ling, Hayabusa, Lancelot, Karina)"}, {"name": "Lethal Ignition", "effect": "3 hits >7% Max HP within 5s deals bonus 162-750 Adaptive DMG", "use": "Instant burst combos (Saber, Nolan, Julian, Gusion, Harley)"}, {"name": "Brave Smite", "effect": "Skill damage vs hero heals 5% Max HP (6s CD)", "use": "Sustained bruisers (Lukas, Suyou, Alpha)"}, {"name": "Concussive Blast", "effect": "AoE HP-scaling Magic DMG after basic attack (15s CD)", "use": "Tank junglers for camp clear & skirmish (Fredrinn, Akai, Alice, Barats)"}, {"name": "War Cry", "effect": "+8% all damage for 6s after 3 hits", "use": "Sustained DPS junglers (Aulus, Sun, Suyou)"}, {"name": "Weakness Finder", "effect": "Basic attacks slow by 50% and cut Attack Speed by 30%", "use": "Basic-attack junglers (Sun, Popol and Kupa)"}, {"name": "Impure Rage", "effect": "Skills deal 4% Max HP Adaptive DMG + restore mana/HP", "use": "High-HP tank shred & poke"}, {"name": "Quantum Charge", "effect": "Basic attack grants +30% Move Speed & HP restore", "use": "Kiting & chase survivability"}, {"name": "Temporal Reign", "effect": "Next Ult cast lowers non-Ult cooldowns significantly", "use": "Combo-heavy Ult-spike heroes"}]}, "counter_emblem_rules": [{"enemy_threat": "Early Invade Draft (Hilda, Franco, Jawhead, Tigreal, Fanny, Martis)", "adjustment": "Swap Tier 1 to Firmness/Vitality and consider Tenacity if you're squishy. Start opposite buff from enemy Roamer."}, {"enemy_threat": "Heavy Burst Assassins/Mages (Saber, Eudora, Kadita, Harley, Hayabusa)", "adjustment": "Run Tenacity (Tier 2) or Tough Boots instead of greedy full-damage talents."}, {"enemy_threat": "Tanky Objective-Contest Comp (Fredrinn, Akai, Barats, Baxia)", "adjustment": "Lock Seasoned Hunter (Tier 2) mandatory + War Cry or Concussive Blast for faster Turtle/Lord burn."}, {"enemy_threat": "Squishy Isolated Side-Laners", "adjustment": "Swap to Master Assassin (Tier 2) + Lethal Ignition or Killing Spree to snowball 1v1 picks."}], "match_state_variables": {"ahead_snowball": {"goal": "Suffocate enemy jungle and end before 14:00", "actions": ["Sync with Roamer to take enemy Purple/Orange Buff on respawn (every 90s).", "Hold Gold Lane freeze/turret push right after 5:00 plating drop.", "Buy Sky Piercer only when ahead/even and snowballing kills.", "Force 8:00 Lord immediately after picking off 1-2 enemies."]}, "even_game": {"goal": "Win vision control and objective trades", "actions": ["Hit Level 4 cleanly before 1:40 and never miss your own buff timers.", "Arrive at Turtle/Lord pit 15-20s early so your team owns river bushes.", "Gank the lane with the lowest enemy HP or no flicker/purify.", "Build 1 core semi-item counter (Dreadnaught Armor / Silence Robe / Fury Hammer) before mid-game fights."]}, "behind_playing_from_deficit": {"goal": "Avoid losing fights, trade cross-map, and stall for power spikes", "actions": ["Sell Sky Piercer if stacks stay low—swap to survivability (Rose Gold Meteor / Winter Crown / Immortality).", "Stop contesting hopeless Turtles 3v5; sneak opposite enemy buff or push the empty side turret instead.", "Farm side-lane waves safely when laners group mid (after 5:00) to catch up in gold.", "Only commit for Lord steals if you have a clear escape tool or your death trades for the win."]}, "vs_enemy_invade": {"goal": "Protect Level 4 timing without feeding first blood", "actions": ["Ask your Roamer/Mid to stand in the opposite river bush at 0:15 to spot invade early.", "If enemy 3-mans your Purple Buff at 0:20, do NOT fight 1v3—immediately walk to steal their opposite-side buff (vertical jungling).", "Save Retribution strictly to secure your buff last hit, never to open damage on a creep when enemies are missing."]}}};
+
+      const JUNGLE_PRESET_BUILDS = {
+        'Hirara': { retri: 'Ice Retribution', emblem: 'Assassin -> Rupture / Seasoned Hunter / Killing Spree', build: ['Tough Boots', 'Hunter Strike', 'War Axe', 'Endless Battle', 'Blade of the Heptaseas', 'Malefic Roar'] },
+        'Sun': { retri: 'Ice Retribution', emblem: 'Assassin -> Swift / Seasoned Hunter / Weakness Finder', build: ['Swift Boots', 'Corrosion Scythe', 'Windtalker', 'Great Dragon Spear', 'Demon Hunter Sword', 'Malefic Roar'] },
+        'Lukas': { retri: 'Bloody Retribution', emblem: 'Fighter -> Firmness / Seasoned Hunter / Brave Smite', build: ['Tough Boots', 'War Axe', 'Hunter Strike', "Queen's Wings", 'Brute Force Breastplate', 'Oracle'] },
+        'Saber': { retri: 'Flame Retribution', emblem: 'Assassin -> Rupture / Master Assassin / Lethal Ignition', build: ['Magic Shoes', 'Blade of the Heptaseas', 'Hunter Strike', 'Malefic Roar', 'Endless Battle', 'Sea Halberd'] },
+        'Nolan': { retri: 'Ice Retribution', emblem: 'Assassin -> Rupture / Seasoned Hunter / Lethal Ignition', build: ['Tough Boots', 'Hunter Strike', 'Blade of the Heptaseas', 'Malefic Roar', 'Endless Battle', 'Rose Gold Meteor'] },
+        'Julian': { retri: 'Flame Retribution', emblem: 'Mage -> Rupture / Seasoned Hunter / Lethal Ignition', build: ['Arcane Boots', 'Feather of Heaven', 'Concentrated Energy', 'Holy Crystal', 'Divine Glaive', 'Winter Crown'] },
+        'Aulus': { retri: 'Ice Retribution', emblem: 'Fighter -> Firmness / Seasoned Hunter / War Cry', build: ['Tough Boots', 'War Axe', 'Corrosion Scythe', 'Brute Force Breastplate', 'Malefic Roar', "Haas' Claws"] },
+        'Yi Sun-shin': { retri: 'Ice Retribution', emblem: 'Assassin -> Rupture / Seasoned Hunter / Lethal Ignition', build: ['Tough Boots', 'War Axe', 'Endless Battle', 'Malefic Roar', 'Hunter Strike', 'Rose Gold Meteor'] },
+        'Suyou': { retri: 'Ice Retribution', emblem: 'Assassin -> Rupture / Seasoned Hunter / Lethal Ignition', build: ['Tough Boots', 'Hunter Strike', 'War Axe', 'Malefic Roar', 'Endless Battle', "Queen's Wings"] },
+        'Alice': { retri: 'Bloody Retribution', emblem: 'Tank -> Vitality / Seasoned Hunter / Concussive Blast', build: ['Tough Boots', 'Clock of Destiny', 'Concentrated Energy', 'Brute Force Breastplate', 'Oracle', 'Winter Crown'] },
+        'Popol and Kupa': { retri: 'Ice Retribution', emblem: 'Marksman -> Fatal / Seasoned Hunter / Weakness Finder', build: ['Swift Boots', 'Corrosion Scythe', 'Demon Hunter Sword', 'Golden Staff', 'Windtalker', 'Malefic Roar'] },
+        'Ling': { retri: 'Ice Retribution', emblem: 'Assassin -> Rupture / Seasoned Hunter / Killing Spree', build: ['Tough Boots', "Berserker's Fury", "Haas' Claws", 'Endless Battle', 'Great Dragon Spear', 'Malefic Roar'] },
+        'Fredrinn': { retri: 'Bloody Retribution', emblem: 'Tank -> Vitality / Seasoned Hunter / Concussive Blast', build: ['Tough Boots', 'Cursed Helmet', 'Guardian Helmet', 'Antique Cuirass', "Athena's Shield", 'Immortality'] }
+      };
+
+      const SYSTEM_PROMPT = `You are a Mythical Immortal MLBB Jungle coach (Season 43).
+Use the supplied hero counter tags, T2 semi-items, counter-emblems, buff timers, and match state variable.
+Respond strictly as valid JSON:
+{
+  "threatSummary": "Short phrase describing enemy comp threat",
+  "topPicks": [{ "hero": "Name", "tier": "S+/S/A", "reason": "1 concise line" }],
+  "setup": {
+    "hero": "Top Pick Name",
+    "retribution": "Ice / Flame / Bloody Retribution",
+    "emblem": "Main Emblem -> T1 / T2 / Core (mention counter swap if needed)",
+    "semiItem": "Exact T2 semi-item to sit on early and why",
+    "build": ["Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6"]
+  },
+  "rotations": [
+    { "phase": "Early / Match State", "plan": "Exact buff start, timing, and rotation rule" }
+  ]
+}`;
+
+      const STORAGE_KEY = 'mlbb_jungle_v2_key';
+      const STORAGE_POOL = 'mlbb_jungle_v2_pool';
+
+      const state = {
+        targetSlot: 'enemy',
+        roleFilter: 'All',
+        heroSearch: '',
+        itemSearch: '',
+        itemTier: 'All',
+        itemCat: 'All',
+        enemies: ['Hirara', 'Tigreal', 'Granger', 'Floryn'],
+        allies: ['Phoveus', 'Zhuxin', 'Karrie'],
+        bans: ['Nolan', 'Sun'],
+        matchState: 'even_game',
+        turtleSide: 'bottom',
+        apiKey: '',
+        junglePool: ['Saber', 'Nolan', 'Julian', 'Lukas', 'Sun', 'Fredrinn'],
+        screenshotBase64: null,
+        screenshotMime: null,
+        timerSeconds: 0,
+        timerInterval: null
+      };
+
+      try {
+        const k = localStorage.getItem(STORAGE_KEY);
+        if (k) state.apiKey = k;
+        const p = localStorage.getItem(STORAGE_POOL);
+        if (p) {
+          const parsed = JSON.parse(p);
+          if (Array.isArray(parsed)) state.junglePool = parsed;
+        }
+      } catch (e) {}
+
+      function saveStorage() {
+        try {
+          if (state.apiKey) localStorage.setItem(STORAGE_KEY, state.apiKey);
+          else localStorage.removeItem(STORAGE_KEY);
+          localStorage.setItem(STORAGE_POOL, JSON.stringify(state.junglePool));
+        } catch (e) {}
+      }
+
+      let toastT = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        t.classList.remove('opacity-0', 'translate-y-4');
+        t.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastT);
+        toastT = setTimeout(() => {
+          t.classList.remove('opacity-100', 'translate-y-0');
+          t.classList.add('opacity-0', 'translate-y-4');
+        }, 2500);
+      }
+
+      // ==================== BUILT-IN 134-HERO ENGINE ====================
+      function runBuiltInEngine() {
+        const taken = new Set([...state.enemies, ...state.allies, ...state.bans]);
+        const enemyObjs = state.enemies.map(n => HEROES_DB.find(h => h.name === n)).filter(Boolean);
+        const jungleCandidates = HEROES_DB.filter(h => h.lanes.includes('Jungle') && !taken.has(h.name));
+
+        const hasHealer = enemyObjs.some(h => h.draft_tags.some(t => /Heal|Sustain|Regen/.test(t)));
+        const magicCount = enemyObjs.filter(h => h.damage_type === 'Magic').length;
+        const highCC = enemyObjs.filter(h => h.cc === 'High').length;
+        const highMob = enemyObjs.filter(h => h.mobility === 'High').length;
+        const heavyTanks = enemyObjs.filter(h => h.roles.includes('Tank')).length;
+
+        const scored = jungleCandidates.map(hero => {
+          let score = 20;
+          const notes = [];
+          if (state.junglePool.includes(hero.name)) { score += 22; notes.push('in your pool'); }
+          if (['Hirara', 'Sun', 'Lukas', 'Saber', 'Nolan', 'Julian', 'Aulus', 'Suyou', 'Yi Sun-shin', 'Alice'].includes(hero.name)) score += 12;
+
+          // Check how many enemy heroes list THIS hero inside countered_by
+          const hardCounters = enemyObjs.filter(e => e.countered_by.includes(hero.name)).map(e => e.name);
+          if (hardCounters.length > 0) {
+            score += hardCounters.length * 18;
+            notes.push('counters ' + hardCounters.slice(0, 2).join(' & '));
+          }
+
+          // Penalize if enemies counter us
+          const threats = hero.countered_by.filter(c => state.enemies.includes(c));
+          if (threats.length > 0) score -= threats.length * 12;
+
+          if (heavyTanks >= 2 && (hero.damage_type === 'True' || hero.draft_tags.some(t => /DPS|Tank-Shred|Objective-Melt/.test(t)))) {
+            score += 12;
+            notes.push('shreds tanks');
+          }
+          if (highMob >= 2 && hero.name === 'Saber') score += 14;
+
+          return {
+            hero,
+            score,
+            reason: notes.length ? `${hero.damage_type} DMG &bull; ${hero.power_spike} spike (${notes.join(', ')}).` : `${hero.damage_type} DMG &bull; ${hero.mobility} mobility &bull; ${hero.power_spike} power spike.`
+          };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        const top3 = scored.slice(0, 3);
+        const best = top3[0] ? top3[0].hero : HEROES_DB.find(h => h.name === 'Saber');
+        const preset = JUNGLE_PRESET_BUILDS[best.name] || {
+          retri: best.roles.includes('Tank') ? 'Bloody Retribution' : best.damage_type === 'Magic' ? 'Flame Retribution' : 'Ice Retribution',
+          emblem: best.damage_type === 'Magic' ? 'Mage -> Rupture / Seasoned Hunter / Lethal Ignition' : best.roles.includes('Tank') ? 'Tank -> Vitality / Seasoned Hunter / Concussive Blast' : 'Assassin -> Rupture / Seasoned Hunter / Killing Spree',
+          build: best.damage_type === 'Magic' ? ['Arcane Boots', 'Concentrated Energy', 'Glowing Wand', 'Holy Crystal', 'Divine Glaive', 'Winter Crown'] : ['Tough Boots', 'Hunter Strike', 'War Axe', 'Blade of the Heptaseas', 'Malefic Roar', 'Rose Gold Meteor']
+        };
+
+        // T2 semi-item logic
+        let semiAdvice = 'Fury Hammer (830g) early for penetration & faster clear.';
+        if (magicCount >= 2 || state.enemies.includes('Eudora') || state.enemies.includes('Kadita')) {
+          semiAdvice = best.damage_type === 'Magic' ? 'Silence Robe (1020g) right after boots to survive enemy magic burst.' : 'Magic Blade (1050g) or Silence Robe (1020g) early to block magic one-shots.';
+        } else if (highMob >= 2 || state.enemies.includes('Saber') || state.enemies.includes('Fanny') || state.enemies.includes('Hirara')) {
+          semiAdvice = 'Dreadnaught Armor (730g) right after boots to cut enemy skill-combo Physical DMG by up to 12%.';
+        } else if (hasHealer) {
+          semiAdvice = 'Sit on Fury Hammer (830g) first, then rush Sea Halberd / Glowing Wand (3rd item) to shut down healing.';
+        } else if (state.matchState === 'vs_enemy_invade') {
+          semiAdvice = 'Steel Legplates (630g) or Ares Belt (700g) so you survive early jungle invades.';
+        }
+
+        // Counter-emblem adjustment
+        let emblemText = preset.emblem;
+        if (state.matchState === 'vs_enemy_invade') emblemText += ' [Counter Swap: Vitality/Firmness T1]';
+        else if (magicCount >= 2 || highCC >= 2) emblemText += ' [Counter Swap: Tenacity T2 if bursted]';
+
+        // Match-state dynamic rotation
+        const stateObj = MACRO_DB.match_state_variables[state.matchState] || MACRO_DB.match_state_variables.even_game;
+        const turtleSideLabel = state.turtleSide === 'bottom' ? 'Bottom (EXP)' : 'Top (EXP)';
+        const startBuff = (best.damage_type === 'Magic' || ['Hirara', 'Nolan', 'Ling', 'Fanny', 'Hayabusa', 'Saber', 'Suyou'].includes(best.name)) ? 'Purple (Blue) Buff' : 'Orange (Red) Buff';
+
+        const threats = [];
+        if (hasHealer) threats.push('Heavy Heal/Sustain');
+        if (magicCount >= 2) threats.push('Magic Burst');
+        if (highCC >= 2) threats.push('High CC Chain');
+        if (highMob >= 2) threats.push('High Mobility');
+        if (heavyTanks >= 2) threats.push('Tanky Frontline');
+
+        return {
+          engineLabel: 'Built-in 134-Hero Engine',
+          threatSummary: threats.length ? threats.join(' • ') : 'Balanced Comp',
+          threats,
+          topPicks: top3.map(x => ({ hero: x.hero.name, tier: x.hero.power_spike, reason: x.reason })),
+          setup: {
+            hero: best.name,
+            retribution: preset.retri,
+            emblem: emblemText,
+            semiItem: semiAdvice,
+            build: preset.build
+          },
+          rotations: [
+            { phase: `Opening Clear (${turtleSideLabel} Turtle)`, plan: `Start ${startBuff} at 00:20 -> Lithowanderer (00:35) if Mid/Roam has priority -> opposite buff & Beetle to hit Lv4 before 01:40 -> contest 02:00 Turtle.` },
+            ...stateObj.actions.map((a, idx) => ({ phase: `${state.matchState.replace(/_/g, ' ').toUpperCase()} #${idx + 1}`, plan: a }))
+          ]
+        };
+      }
+
+      // ==================== LIVE GEMINI AI ====================
+      async function runLiveGeminiEngine() {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const enemyDetails = state.enemies.map(n => HEROES_DB.find(h => h.name === n)).filter(Boolean);
+        const allyDetails = state.allies.map(n => HEROES_DB.find(h => h.name === n)).filter(Boolean);
+
+        const promptPayload = [
+          `Role: Jungle`,
+          `My Jungle Pool: ${state.junglePool.join(', ')}`,
+          `Match State Variable: ${state.matchState} -> Goal: ${MACRO_DB.match_state_variables[state.matchState].goal}`,
+          `First Turtle Side: ${state.turtleSide}`,
+          `Enemies: ${JSON.stringify(enemyDetails)}`,
+          `Allies: ${JSON.stringify(allyDetails)}`,
+          `Bans: ${state.bans.join(', ')}`,
+          `Key T2 Semi-Items available: Steel Legplates (630g), Dreadnaught Armor (730g), Silence Robe (1020g), Magic Blade (1050g), Fury Hammer (830g), Ogre Tomahawk (650g), Molten Essence (800g), Ares Belt (700g), Elegant Gem (700g)`,
+          state.screenshotBase64 ? 'A draft screenshot is attached. Identify heroes from it first, then advise.' : ''
+        ].filter(Boolean).join('\n');
+
+        const parts = [{ text: promptPayload }];
+        if (state.screenshotBase64 && state.screenshotMime) {
+          parts.push({ inlineData: { mimeType: state.screenshotMime, data: state.screenshotBase64 } });
+        }
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: 'user', parts }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.35 }
+          })
+        });
+        if (!res.ok) throw new Error(`Status ${res.status} — check API key or quota`);
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Empty AI response');
+        const parsed = JSON.parse(text);
+        return {
+          engineLabel: state.screenshotBase64 ? 'Live Gemini Vision AI' : 'Live Gemini 2.5 Flash AI',
+          threatSummary: parsed.threatSummary || 'AI Draft Read',
+          threats: [],
+          topPicks: parsed.topPicks || [],
+          setup: parsed.setup || { hero: 'Pick', retribution: 'Ice Retribution', emblem: '', semiItem: '', build: [] },
+          rotations: parsed.rotations || []
+        };
+      }
+
+      // ==================== RENDERING ====================
+      function renderSlots() {
+        document.getElementById('enemyCount').textContent = state.enemies.length;
+        document.getElementById('allyCount').textContent = state.allies.length;
+        document.getElementById('banCount').textContent = state.bans.length;
+        const paint = (id, list, key, cls, empty) => {
+          const el = document.getElementById(id);
+          el.innerHTML = list.length ? list.map(n => `<button type="button" data-rm-key="${key}" data-rm-hero="${n}" class="rounded-md px-2 py-1 text-[11px] font-semibold ${cls}">${n} &times;</button>`).join('') : `<span class="text-[11px] italic text-slate-500">${empty}</span>`;
+        };
+        paint('enemySlots', state.enemies, 'enemies', 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/40', 'Tap heroes to add enemies');
+        paint('allySlots', state.allies, 'allies', 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-500/40', 'Tap heroes to add allies');
+        paint('banSlots', state.bans, 'bans', 'bg-slate-800 text-slate-300 ring-1 ring-slate-600', 'No bans');
+      }
+
+      function renderHeroPicker() {
+        const q = state.heroSearch.toLowerCase();
+        const taken = new Set([...state.enemies, ...state.allies, ...state.bans]);
+        const filtered = HEROES_DB.filter(h => (state.roleFilter === 'All' || h.lanes.includes(state.roleFilter)) && (!q || h.name.toLowerCase().includes(q)));
+        const grid = document.getElementById('heroPickerGrid');
+        grid.innerHTML = filtered.map(h => {
+          const isT = taken.has(h.name);
+          const dmgCls = h.damage_type === 'Magic' ? 'text-purple-400' : h.damage_type === 'True' ? 'text-white' : 'text-amber-400';
+          return `<button type="button" data-pick-hero="${h.name}" ${isT ? 'disabled' : ''} class="flex flex-col items-start rounded-lg border px-2 py-1.5 text-left transition ${isT ? 'opacity-35 border-slate-800 cursor-not-allowed' : 'border-slate-800 bg-slate-900 hover:border-cyan-500/60'}">
+            <span class="w-full truncate text-[11px] font-bold text-slate-100">${h.name}</span>
+            <span class="text-[9px] font-semibold ${dmgCls}">${h.lanes[0]} &bull; ${h.damage_type}</span>
+          </button>`;
+        }).join('') || '<p class="col-span-full py-4 text-center text-xs text-slate-500">No matching hero</p>';
+      }
+
+      function renderAnalysis(res) {
+        document.getElementById('resultEngineTag').textContent = res.engineLabel;
+        document.getElementById('draftThreatBadge').textContent = res.threatSummary;
+        document.getElementById('enemyCompSummary').innerHTML = (res.threats || []).map(t => `<span class="rounded-full border border-rose-500/30 bg-rose-950/30 px-2 py-0.5 text-[10px] font-bold text-rose-300">${t}</span>`).join('');
+        document.getElementById('topPicksContainer').innerHTML = (res.topPicks || []).map((p, i) => `
+          <div class="rounded-xl border ${i === 0 ? 'border-amber-500/40 bg-amber-950/15' : 'border-slate-800 bg-slate-900/60'} p-3">
+            <div class="flex items-center justify-between"><span class="text-sm font-extrabold text-white">#${i + 1} ${p.hero}</span><span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-cyan-300">${p.tier || ''}</span></div>
+            <p class="mt-1 text-xs text-slate-300">${p.reason}</p>
+          </div>
+        `).join('');
+        document.getElementById('setupHeroHeading').textContent = `Setup for ${res.setup.hero}`;
+        document.getElementById('retriBadge').textContent = res.setup.retribution;
+        document.getElementById('semiItemAdvice').textContent = res.setup.semiItem || 'Check Items tab for early T2 counter components.';
+        document.getElementById('emblemText').textContent = res.setup.emblem;
+        document.getElementById('buildItemsGrid').innerHTML = (res.setup.build || []).map((it, i) => `<div class="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5"><span class="text-[10px] font-extrabold text-cyan-400">${i + 1}.</span><span class="truncate text-[11px] font-semibold text-slate-200">${it}</span></div>`).join('');
+        document.getElementById('rotationCards').innerHTML = (res.rotations || []).map(r => `<div class="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5"><p class="text-[11px] font-extrabold text-cyan-300">${r.phase}</p><p class="mt-0.5 text-xs text-slate-300">${r.plan}</p></div>`).join('');
+      }
+
+      function renderItemsCatalog() {
+        const q = state.itemSearch.toLowerCase();
+        const filtered = ITEMS_DB.filter(it => {
+          const mT = state.itemTier === 'All' || it.tier === state.itemTier;
+          const mC = state.itemCat === 'All' || it.category.includes(state.itemCat);
+          const mQ = !q || it.name.toLowerCase().includes(q) || it.key_effect.toLowerCase().includes(q) || it.use_or_counter.toLowerCase().includes(q);
+          return mT && mC && mQ;
+        });
+        document.getElementById('itemResultCount').textContent = `${filtered.length} items`;
+        document.getElementById('itemsCatalogGrid').innerHTML = filtered.map(it => {
+          const tColor = it.tier === 'T2' ? 'bg-emerald-500/20 text-emerald-300' : it.tier === 'T3' ? 'bg-amber-500/20 text-amber-300' : it.tier === 'T1' ? 'bg-slate-700 text-slate-300' : 'bg-cyan-500/20 text-cyan-300';
+          return `<div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-extrabold text-white">${it.name}</span>
+              <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${tColor}">${it.tier}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] text-slate-400">
+              <span>${it.category}</span>&bull;<span>${it.gold_cost > 0 ? it.gold_cost + 'g' : 'Free Blessing'}</span>
+            </div>
+            <p class="text-[11px] font-semibold text-cyan-200">${it.key_effect}</p>
+            <p class="text-[11px] text-slate-400">${it.use_or_counter}</p>
+          </div>`;
+        }).join('');
+      }
+
+      function renderMacroTab() {
+        document.getElementById('buffsListContainer').innerHTML = MACRO_DB.jungle_buffs_and_creeps.map(b => `
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-white">${b.name}</span><span class="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-300">${b.first_spawn}</span></div>
+            <p class="text-[10px] font-semibold text-amber-300">Respawn: ${b.respawn}</p>
+            <p class="text-[11px] text-slate-300">${b.effects}</p>
+          </div>
+        `).join('');
+
+        document.getElementById('counterEmblemGrid').innerHTML = MACRO_DB.counter_emblem_rules.map(r => `
+          <div class="rounded-xl border border-amber-500/20 bg-amber-950/15 p-3">
+            <p class="text-xs font-bold text-amber-300">${r.enemy_threat}</p>
+            <p class="mt-1 text-xs text-slate-200">${r.adjustment}</p>
+          </div>
+        `).join('');
+
+        const renderTalents = (id, list) => {
+          document.getElementById(id).innerHTML = list.map(t => `<div><span class="font-bold text-white">${t.name}:</span> <span class="text-slate-400">${t.effect}</span></div>`).join('');
+        };
+        renderTalents('talentsT1List', MACRO_DB.emblem_talents_reference.tier1);
+        renderTalents('talentsT2List', MACRO_DB.emblem_talents_reference.tier2);
+        renderTalents('talentsCoreList', MACRO_DB.emblem_talents_reference.core);
+
+        document.getElementById('counterBuyRulesGrid').innerHTML = COUNTER_BUY_RULES.map(c => `
+          <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-1 text-xs">
+            <p class="font-bold text-rose-300">${c.threat}</p>
+            <p><span class="text-slate-400">Phys:</span> <span class="font-semibold text-slate-100">${c.physical_answer}</span> &bull; <span class="text-slate-400">Magic:</span> <span class="font-semibold text-slate-100">${c.magic_answer}</span></p>
+            <p class="text-emerald-300 text-[11px]">Early T2: ${c.early_semi}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderJunglePool() {
+        document.getElementById('poolCountBadge').textContent = state.junglePool.length;
+        const junglers = HEROES_DB.filter(h => h.lanes.includes('Jungle'));
+        document.getElementById('junglePoolGrid').innerHTML = junglers.map(h => {
+          const act = state.junglePool.includes(h.name);
+          return `<button type="button" data-pool-hero="${h.name}" class="flex items-center justify-between rounded-xl border px-3 py-2 text-left transition ${act ? 'border-cyan-500/60 bg-cyan-950/30' : 'border-slate-800 bg-slate-900/60'}">
+            <div><p class="text-xs font-bold text-white">${h.name}</p><p class="text-[10px] text-slate-400">${h.damage_type} &bull; ${h.power_spike}</p></div>
+            <span class="text-xs font-extrabold ${act ? 'text-cyan-400' : 'text-slate-700'}">${act ? '&#10003;' : '+'}</span>
+          </button>`;
+        }).join('');
+      }
+
+      function renderEngineStatus() {
+        document.getElementById('engineStatusDot').className = state.apiKey ? 'h-2 w-2 rounded-full bg-emerald-400' : 'h-2 w-2 rounded-full bg-amber-400';
+        document.getElementById('engineStatusLabel').textContent = state.apiKey ? 'Live Gemini AI' : 'Built-in Engine';
+        if (state.apiKey) document.getElementById('apiKeyInput').value = state.apiKey;
+      }
+
+      function updateTimerUI() {
+        const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+        const s = String(state.timerSeconds % 60).padStart(2, '0');
+        document.getElementById('matchTimerDisplay').textContent = `${m}:${s}`;
+        const t = state.timerSeconds;
+        document.getElementById('nextObjectiveCue').textContent = t < 20 ? `First Buff in ${20 - t}s` : t < 35 ? `Lithowanderer in ${35 - t}s` : t < 120 ? `First Turtle in ${120 - t}s (02:00)` : t < 480 ? `First Lord in ${480 - t}s (08:00)` : 'Lord active — hold Retribution!';
+        document.getElementById('timerPhasePill').textContent = t < 20 ? 'Pre-Spawn' : t < 100 ? 'First Clear' : t < 120 ? 'Turtle Prep' : t < 480 ? 'Mid Game' : 'Lord / Late';
+      }
+
+      function initEvents() {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`tab-${tab}`).classList.remove('hidden');
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = b.dataset.tab === tab
+              ? 'tab-btn flex shrink-0 items-center gap-1.5 rounded-lg bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-300 ring-1 ring-cyan-500/40 transition'
+              : 'tab-btn flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800/70 hover:text-slate-200';
+          });
+        }));
+
+        document.getElementById('engineStatusBtn').addEventListener('click', () => document.querySelector('.tab-btn[data-tab="setup"]').click());
+
+        document.querySelectorAll('.target-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.targetSlot = btn.dataset.target;
+          document.querySelectorAll('.target-btn').forEach(b => {
+            const a = b.dataset.target === state.targetSlot;
+            b.className = !a ? 'target-btn rounded-lg py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200'
+              : state.targetSlot === 'enemy' ? 'target-btn rounded-lg bg-rose-500/20 py-1.5 text-xs font-bold text-rose-300 ring-1 ring-rose-500/40'
+              : state.targetSlot === 'ally' ? 'target-btn rounded-lg bg-cyan-500/20 py-1.5 text-xs font-bold text-cyan-300 ring-1 ring-cyan-500/40'
+              : 'target-btn rounded-lg bg-slate-700 py-1.5 text-xs font-bold text-white ring-1 ring-slate-500/50';
+          });
+        }));
+
+        document.querySelectorAll('.role-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.roleFilter = btn.dataset.role;
+          document.querySelectorAll('.role-filter-btn').forEach(b => b.className = b.dataset.role === state.roleFilter ? 'role-filter-btn rounded-md bg-cyan-500/20 px-2 py-1.5 text-[11px] font-semibold text-cyan-300' : 'role-filter-btn rounded-md bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-400');
+          renderHeroPicker();
+        }));
+
+        document.getElementById('heroSearchInput').addEventListener('input', e => { state.heroSearch = e.target.value; renderHeroPicker(); });
+        document.getElementById('heroPickerGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pick-hero]');
+          if (!btn || btn.disabled) return;
+          const h = btn.dataset.pickHero;
+          if (state.targetSlot === 'enemy' && state.enemies.length < 5) state.enemies.push(h);
+          else if (state.targetSlot === 'ally' && state.allies.length < 4) state.allies.push(h);
+          else if (state.targetSlot === 'ban' && state.bans.length < 10) state.bans.push(h);
+          renderSlots(); renderHeroPicker(); if (!state.apiKey) renderAnalysis(runBuiltInEngine());
+        });
+
+        ['enemySlots', 'allySlots', 'banSlots'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+          const b = e.target.closest('[data-rm-hero]');
+          if (!b) return;
+          state[b.dataset.rmKey] = state[b.dataset.rmKey].filter(x => x !== b.dataset.rmHero);
+          renderSlots(); renderHeroPicker(); if (!state.apiKey) renderAnalysis(runBuiltInEngine());
+        }));
+
+        document.getElementById('loadSampleDraftBtn').addEventListener('click', () => {
+          state.enemies = ['Hirara', 'Tigreal', 'Granger', 'Floryn']; state.allies = ['Phoveus', 'Zhuxin', 'Karrie']; state.bans = ['Nolan', 'Sun'];
+          renderSlots(); renderHeroPicker(); renderAnalysis(runBuiltInEngine()); showToast('Loaded sample draft');
+        });
+        document.getElementById('clearDraftBtn').addEventListener('click', () => {
+          state.enemies = []; state.allies = []; state.bans = [];
+          renderSlots(); renderHeroPicker(); renderAnalysis(runBuiltInEngine());
+        });
+        document.getElementById('matchStateSelect').addEventListener('change', e => { state.matchState = e.target.value; if (!state.apiKey) renderAnalysis(runBuiltInEngine()); });
+        document.getElementById('turtleSideSelect').addEventListener('change', e => { state.turtleSide = e.target.value; if (!state.apiKey) renderAnalysis(runBuiltInEngine()); });
+
+        // Items filters
+        document.getElementById('itemSearchInput').addEventListener('input', e => { state.itemSearch = e.target.value; renderItemsCatalog(); });
+        document.getElementById('itemTierFilter').addEventListener('change', e => { state.itemTier = e.target.value; renderItemsCatalog(); });
+        document.getElementById('itemCatFilter').addEventListener('change', e => { state.itemCat = e.target.value; renderItemsCatalog(); });
+
+        // Pool
+        document.getElementById('junglePoolGrid').addEventListener('click', e => {
+          const b = e.target.closest('[data-pool-hero]');
+          if (!b) return;
+          const h = b.dataset.poolHero;
+          state.junglePool = state.junglePool.includes(h) ? state.junglePool.filter(x => x !== h) : [...state.junglePool, h];
+          saveStorage(); renderJunglePool(); if (!state.apiKey) renderAnalysis(runBuiltInEngine());
+        });
+        document.getElementById('selectMetaPoolBtn').addEventListener('click', () => { state.junglePool = ['Hirara', 'Sun', 'Lukas', 'Saber', 'Nolan', 'Julian']; saveStorage(); renderJunglePool(); showToast('Loaded S43 meta pool'); });
+        document.getElementById('clearPoolBtn').addEventListener('click', () => { state.junglePool = []; saveStorage(); renderJunglePool(); });
+
+        // Timer
+        document.getElementById('timerStartBtn').addEventListener('click', () => { clearInterval(state.timerInterval); state.timerInterval = setInterval(() => { state.timerSeconds++; updateTimerUI(); }, 1000); });
+        document.getElementById('timerPauseBtn').addEventListener('click', () => { clearInterval(state.timerInterval); state.timerInterval = null; });
+        document.getElementById('timerResetBtn').addEventListener('click', () => { clearInterval(state.timerInterval); state.timerInterval = null; state.timerSeconds = 0; updateTimerUI(); });
+        document.querySelectorAll('.jump-time-btn').forEach(b => b.addEventListener('click', () => { state.timerSeconds = Number(b.dataset.jump) || 0; updateTimerUI(); }));
+
+        // Screenshot
+        const readImg = file => {
+          if (!file || !file.type.startsWith('image/')) return;
+          const r = new FileReader();
+          r.onload = ev => {
+            const dataUrl = String(ev.target.result || '');
+            const parts = dataUrl.split(',');
+            if (parts.length < 2) return;
+            state.screenshotBase64 = parts[1]; state.screenshotMime = file.type;
+            document.getElementById('screenshotPreview').src = dataUrl;
+            document.getElementById('screenshotFileName').textContent = file.name || 'pasted.png';
+            document.getElementById('uploadPrompt').classList.add('hidden');
+            document.getElementById('screenshotPreviewWrap').classList.remove('hidden');
+            showToast('Screenshot loaded! Click Analyze.');
+          };
+          r.readAsDataURL(file);
+        };
+        document.getElementById('screenshotInput').addEventListener('change', e => readImg(e.target.files[0]));
+        window.addEventListener('paste', e => {
+          const items = e.clipboardData?.items || [];
+          for (const it of items) { if (it.type.startsWith('image/')) { readImg(it.getAsFile()); break; } }
+        });
+        document.getElementById('clearScreenshotBtn').addEventListener('click', e => {
+          e.preventDefault(); e.stopPropagation();
+          state.screenshotBase64 = null; state.screenshotMime = null;
+          document.getElementById('uploadPrompt').classList.remove('hidden');
+          document.getElementById('screenshotPreviewWrap').classList.add('hidden');
+        });
+
+        // Analyze button
+        document.getElementById('analyzeDraftBtn').addEventListener('click', async () => {
+          const err = document.getElementById('analysisErrorBanner');
+          err.classList.add('hidden');
+          if (!state.apiKey) {
+            renderAnalysis(runBuiltInEngine());
+            showToast('Analyzed with 134-Hero Built-in Engine');
+            return;
+          }
+          const label = document.getElementById('analyzeBtnLabel');
+          label.textContent = 'Running Live Gemini AI...';
+          try {
+            renderAnalysis(await runLiveGeminiEngine());
+            showToast('Live Gemini AI complete!');
+          } catch (ex) {
+            err.textContent = `Live AI unavailable (${ex.message}). Showing Built-in 134-Hero Engine instead.`;
+            err.classList.remove('hidden');
+            renderAnalysis(runBuiltInEngine());
+          } finally {
+            label.textContent = 'Analyze Draft & Match Variables';
+          }
+        });
+
+        // Setup
+        document.getElementById('toggleKeyVisBtn').addEventListener('click', () => {
+          const i = document.getElementById('apiKeyInput');
+          i.type = i.type === 'password' ? 'text' : 'password';
+        });
+        document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+          const v = document.getElementById('apiKeyInput').value.trim();
+          if (!v) return showToast('Paste your API key first.');
+          state.apiKey = v; saveStorage(); renderEngineStatus(); showToast('API key saved! Live AI active.');
+        });
+        document.getElementById('removeApiKeyBtn').addEventListener('click', () => {
+          state.apiKey = ''; document.getElementById('apiKeyInput').value = ''; saveStorage(); renderEngineStatus(); showToast('Switched to Built-in Engine');
+        });
+        document.getElementById('copyPromptBtn').addEventListener('click', () => {
+          navigator.clipboard?.writeText(SYSTEM_PROMPT).then(() => showToast('Prompt copied!')).catch(() => showToast('Select & copy manually'));
+        });
+      }
+
+      // Init
+      document.getElementById('systemPromptPreview').textContent = SYSTEM_PROMPT;
+      renderEngineStatus();
+      renderSlots();
+      renderHeroPicker();
+      renderItemsCatalog();
+      renderMacroTab();
+      renderJunglePool();
+      updateTimerUI();
+      renderAnalysis(runBuiltInEngine());
+      initEvents();
+      window.lucide?.createIcons?.();
+    })();
+  </script>
+</body>
+</html>
